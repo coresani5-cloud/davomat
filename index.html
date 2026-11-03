@@ -33,6 +33,7 @@
 textarea{width:100%;min-height:90px;background:#141b2b;color:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit;box-sizing:border-box;resize:vertical}
 .att-top{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:center;margin-top:12px}
 @media(max-width:420px){.att-top{grid-template-columns:1fr;justify-items:center}}
+.donut.rings .ring-arc{animation:ringIn .9s cubic-bezier(.2,.8,.2,1) both}@keyframes ringIn{from{stroke-dasharray:0 var(--c)}}.donut.rings g:hover{opacity:.85}#statsLegend .leg-ico{width:26px;height:26px;flex:none;margin-right:2px}
 .donut{width:170px;height:170px}.donut path{cursor:pointer;transition:opacity .15s}.donut path:hover{opacity:.8}
 .leg{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #26304a}.leg:last-child{border:0}
 .leg i{width:12px;height:12px;border-radius:4px;flex:none}.leg b{margin-left:auto;font-size:18px}.leg small{color:#9eabc1;margin-left:6px;font-weight:600;min-width:38px;text-align:right}
@@ -2403,6 +2404,8 @@ async function savePinFor(e,np){
 
 // ---------- Admin: Statistika ----------
 let statsFilter='';
+function ringIco(c){const P={ok:'M7.5 12.5l3 3 6-6.5',late:'M12 8v4.5l3 1.8',absent:'M8.5 8.5l7 7M15.5 8.5l-7 7',leave:'M8 8h8M8 12h8M8 16h5',off:'M12 6v12M6 12h12',wait:'M12 7v5l3 2'};
+ return `<svg class="leg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="${c.col}" stroke-width="2"/><path d="${P[c.k]||P.wait}" fill="none" stroke="${c.col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 function renderAdminStats(){
  try{renderRanking()}catch(err){console.error(err)}
  if(!$('statsDate').value)$('statsDate').value=now().date;
@@ -2421,20 +2424,16 @@ function renderAdminStats(){
    return{...x,k}});
  const CAT=[{k:'ok',label:'Vaqtida keldi',ico:'✅',col:'#0ca30c',cls:'good'},{k:'late',label:'Kechikdi',ico:'⏰',col:'#fab219',cls:'warn'},{k:'absent',label:'Kelmadi',ico:'❌',col:'#d03b3b',cls:'crit'},{k:'leave',label:'Javob olgan',ico:'📝',col:'#7a6fd6',cls:'wait'},{k:'off',label:'Dam olish',ico:'🌴',col:'#3b4a63',cls:'wait'},{k:'wait',label:'Kutilmoqda',ico:'⏳',col:'#5b6477',cls:'wait'}];
  const total=rows.length;CAT.forEach(c=>c.n=rows.filter(r=>r.k===c.k).length);
- // Donut (SVG) — segmentlar orasida 2px bo'shliq
- const R=70,r0=48,cx=85,cy=85,pt=(ang,rad)=>[cx+rad*Math.sin(ang),cy-rad*Math.cos(ang)];
- let ang=0,paths='';const gap=total>1?0.035:0;
- CAT.filter(c=>c.n).forEach(c=>{
-   const sweep=c.n/total*Math.PI*2;
-   if(c.n===total){paths+=`<circle data-cat="${c.k}" cx="${cx}" cy="${cy}" r="${(R+r0)/2}" fill="none" stroke="${c.col}" stroke-width="${R-r0}"><title>${c.label}: ${c.n}</title></circle>`;ang+=sweep;return}
-   const a1=ang+gap/2,a2=ang+sweep-gap/2,big=(a2-a1)>Math.PI?1:0;
-   const [x1,y1]=pt(a1,R),[x2,y2]=pt(a2,R),[x3,y3]=pt(a2,r0),[x4,y4]=pt(a1,r0);
-   paths+=`<path data-cat="${c.k}" d="M${x1} ${y1}A${R} ${R} 0 ${big} 1 ${x2} ${y2}L${x3} ${y3}A${r0} ${r0} 0 ${big} 0 ${x4} ${y4}Z" fill="${c.col}"${statsFilter&&statsFilter!==c.k?' opacity=".35"':''}><title>${c.label}: ${c.n} (${Math.round(c.n/total*100)}%)</title></path>`;
-   ang+=sweep});
- if(!total)paths=`<circle cx="${cx}" cy="${cy}" r="${(R+r0)/2}" fill="none" stroke="#2d3548" stroke-width="${R-r0}"/>`;
- $('statsDonut').innerHTML=`<svg class="donut" viewBox="0 0 170 170" role="img" aria-label="Davomat diagrammasi">${paths}<circle data-cat="" cx="85" cy="85" r="46" fill="transparent" style="cursor:pointer"><title>Hammasi</title></circle><text x="85" y="84" text-anchor="middle" fill="#fff" font-size="30" font-weight="900" pointer-events="none">${total}</text><text x="85" y="104" text-anchor="middle" fill="#9eabc1" font-size="12" pointer-events="none">xodim</text></svg>`;
+ // Uch halqa (Apple Watch uslubi) — har bir holat alohida halqada
+ const RG=CAT.filter(c=>['ok','late','absent'].includes(c.k)||(c.k==='leave'&&c.n)),RW=RG.length>3?11:13,RS=RW+5,R0=78;
+ let paths='';
+ RG.forEach((c,i)=>{const r=R0-i*RS,C=2*Math.PI*r,f=total?c.n/total:0,dim=statsFilter&&statsFilter!==c.k?' opacity=".35"':'';
+   paths+=`<g data-cat="${c.k}" style="cursor:pointer"${dim}><title>${c.label}: ${c.n} (${Math.round(f*100)}%)</title><circle cx="85" cy="85" r="${r}" fill="none" stroke="${c.col}" stroke-opacity=".18" stroke-width="${RW}"/>`+
+     (c.n?`<circle class="ring-arc" cx="85" cy="85" r="${r}" fill="none" stroke="${c.col}" stroke-width="${RW}" stroke-linecap="round" stroke-dasharray="${Math.max(f*C-0.01,0.01)} ${C}" transform="rotate(-90 85 85)" style="--c:${C}"/>`:'')+`</g>`});
+ const inner=R0-(RG.length-1)*RS-RW/2-2;
+ $('statsDonut').innerHTML=`<svg class="donut rings" viewBox="0 0 170 170" role="img" aria-label="Davomat diagrammasi">${paths}<circle data-cat="" cx="85" cy="85" r="${inner}" fill="transparent" style="cursor:pointer"><title>Hammasi</title></circle><text x="85" y="${inner>30?90:92}" text-anchor="middle" fill="#fff" font-size="${inner>30?26:22}" font-weight="900" pointer-events="none">${total}</text>${inner>30?'<text x="85" y="106" text-anchor="middle" fill="#9eabc1" font-size="10" pointer-events="none">xodim</text>':''}</svg>`;
  if(statsFilter&&!CAT.some(c=>c.k===statsFilter&&c.n))statsFilter='';
- $('statsLegend').innerHTML=CAT.filter(c=>['ok','late','absent'].includes(c.k)||c.n).map(c=>`<div class="leg${statsFilter===c.k?' sel':''}" data-cat="${c.k}" title="Bosing — shu xodimlarni ko‘rsatadi"><i style="background:${c.col}"></i><span>${c.ico} ${c.label}</span><b>${c.n}</b><small>${total?Math.round(c.n/total*100):0}%</small></div>`).join('');
+ $('statsLegend').innerHTML=CAT.filter(c=>['ok','late','absent'].includes(c.k)||c.n).map(c=>`<div class="leg${statsFilter===c.k?' sel':''}" data-cat="${c.k}" title="Bosing — shu xodimlarni ko‘rsatadi">${ringIco(c)}<span>${c.label}</span><b>${c.n}</b><small>${total?Math.round(c.n/total*100):0}%</small></div>`).join('');
  const byK=Object.fromEntries(CAT.map(c=>[c.k,c]));
  const shown=statsFilter?rows.filter(x=>x.k===statsFilter):rows,fc=statsFilter?byK[statsFilter]:null;
  $('statsList').innerHTML=(fc?`<div class="flt"><span>${fc.ico} ${fc.label}: ${shown.length} kishi</span><button id="statsFltClear">✕ Hammasi</button></div>`:'')+
