@@ -256,6 +256,13 @@ async function run(cid) {
     fired.mo = true; changed = false; await dbPut(cid, '/hodim/push/fired', { [date]: fired });
     extra += ' · oylik: ' + await monthlyReport(cid, ym, 'oylik');
   }
+  // Ehtiyot: o'tgan oy hisoboti yuborilmay qolgan bo'lsa (xato/limit) — keyingi oyning 1–3 kunlari 09:00 dan keyin har soatda 1 marta qayta urinadi
+  const pm = new Date(Date.parse(ym + '-01') - DAY).toISOString().slice(0, 7), hk = 'mr' + Math.floor(cur / 60);
+  if (ENV.TG_TOKEN && +date.slice(8, 10) <= 3 && cur >= 9 * 60 && !fired[hk] && ((P.tg && P.tg.chat) || B.chat) && !(P.monthly && P.monthly[pm])) {
+    fired[hk] = true; await dbPut(cid, '/hodim/push/fired', { [date]: fired });
+    const mr = await monthlyReport(cid, pm, 'oylik'); extra += ' · oylik (qayta) ' + pm + ': ' + mr;
+    if (/^✅/.test(mr)) (P.monthly = P.monthly || {})[pm] = date;
+  }
   if (changed) await dbPut(cid, '/hodim/push/fired', { [date]: fired });
   return { P, msg: sent || extra ? `yuborildi ${sent}${extra}` : '' };
 }
