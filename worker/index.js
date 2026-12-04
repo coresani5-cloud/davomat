@@ -39,6 +39,7 @@ export default {
       if (p === '/owner' || p === '/owner/') return html(OWNER_HTML);
       if (p.startsWith('/owner/api/')) return await ownerApi(req, url, p.slice(11));
       if (p === '/api/agent' || p.startsWith('/api/agent/')) return await agentApi(req, url, p.slice(11).replace(/\/$/, ''));
+      if (p === '/api/agent-key') return await agentKeyApi(req, url);
       const q = url.searchParams;
       if (p === '/api/mark' && req.method === 'POST') return await markApi(req, ctx);
       if (p === '/api/cfg') return await cfgApi(url);
@@ -2029,12 +2030,13 @@ const AGENT_NAME = 'AQLon';
 function agentCids() { const v = String(ENV.AGENT_CIDS || 'main').trim(); return v === '*' ? null : v.split(/[\s,]+/).filter(Boolean); }
 async function agentAuth(req) {
   const key = String(ENV.AGENT_KEY || '').trim();
-  if (key.length < 32) return { err: 'AGENT_KEY o‘rnatilmagan (Cloudflare → Variables and Secrets)', st: 503 };
   const ik = 'agentfail:' + (await sha256hex('ip:' + (req.headers.get('CF-Connecting-IP') || 'x'))).slice(0, 24);
   const f = (await metaGetJ(ik)) || {};
   if (f.until && f.until > Date.now()) return { err: 'Ko‘p xato urinish, keyinroq', st: 429 };
   const got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
-  if (got && (await sha256hex('ak:' + got)) === (await sha256hex('ak:' + key))) { if (f.n) await ENV.DB.prepare('DELETE FROM meta WHERE k=?').bind(ik).run(); return { ok: true }; }
+  if (got && key.length >= 32 && (await sha256hex('ak:' + got)) === (await sha256hex('ak:' + key))) { if (f.n) await ENV.DB.prepare('DELETE FROM meta WHERE k=?').bind(ik).run(); return { ok: true }; }
+  const ck = got && await coKeyCheck(got);
+  if (ck) { if (f.n) await ENV.DB.prepare('DELETE FROM meta WHERE k=?').bind(ik).run(); return { ok: true, cid: ck }; }
   const fresh = !f.t || Date.now() - f.t > 15 * 60000, n = (fresh ? 0 : (f.n || 0)) + 1;
   await metaSet(ik, JSON.stringify({ n, t: Date.now(), until: n >= 10 ? Date.now() + 15 * 60000 : 0 }));
   return { err: 'Kalit noto‘g‘ri', st: 401 };
@@ -2082,7 +2084,7 @@ async function agentApi(req, url, ep) {
   const au = await agentAuth(req); if (!au.ok) return agentErr(au.err, au.st);
   const q = url.searchParams, isPost = req.method === 'POST';
   const b = isPost ? (await body(req)) : {}; if (b === null) return agentErr('JSON noto‘g‘ri');
-  const allow = agentCids();
+  const allow = au.cid ? [au.cid] : agentCids();
   if (ep === '' || ep === 'info') {
     const cos = (await companies()).filter(c => !allow || allow.includes(c.cid));
     return json({ ok: true, app: 'HODIM', version: AGENT_VER, now: Date.now(), date: nowT().date, tz: 'Asia/Tashkent (UTC+5)',
@@ -2090,7 +2092,7 @@ async function agentApi(req, url, ep) {
       endpoints: ['GET info', 'GET employees', 'GET today', 'GET day?date=', 'GET month?ym=', 'GET records?from=&to=', 'GET requests?status=', 'GET events?since=',
         'POST notice', 'POST telegram', 'POST push', 'POST decide', 'POST report'] });
   }
-  const cid = cidOf(b.c || b.cid || q.get('c') || q.get('cid') || 'main');
+  const cid = au.cid || cidOf(b.c || b.cid || q.get('c') || q.get('cid') || 'main');
   if (!cid) return agentErr('Kompaniya kodi noto‘g‘ri');
   if (allow && !allow.includes(cid)) return agentErr('Bu kompaniyaga ruxsat yo‘q', 403);
   const co = await company(cid); if (!co) return agentErr('Kompaniya topilmadi', 404);
@@ -2198,4 +2200,41 @@ async function agentApi(req, url, ep) {
     return json({ ok: /^✅/.test(r), result: r });
   }
   return agentErr('Noma’lum amal: ' + ep, 404);
+}
+
+// ================================================================
+//  KOMPANIYA API KALITI — har bir kompaniya admini ilovadagi «🤖 API kalit» bo'limida o'zi yaratadi.
+//  Kalit ko'rinishi: hodim_<kompaniya>_<43 belgi>. Bazada faqat xeshi saqlanadi; kalit faqat yaratilganda bir marta ko'rinadi.
+//  Kalit faqat o'z kompaniyasining ma'lumotlariga kiradi (/api/agent/...).
+// ================================================================
+const CO_KEY_RE = /^hodim_([a-z0-9_-]{1,40})_([A-Za-z0-9_-]{43})$/;   // oxirgi 43 belgi — sir, qolgani — kompaniya kodi
+async function coKeyCheck(got) {
+  const m = CO_KEY_RE.exec(got); if (!m) return null;
+  const cid = cidOf(m[1]); if (!cid) return null;
+  const K = await metaGetJ('agentkey:' + cid); if (!K || !K.h) return null;
+  if ((await sha256hex('ck:' + got)) !== K.h) return null;
+  if (!K.used || Date.now() - K.used > 10 * 60000) { K.used = Date.now(); await metaSet('agentkey:' + cid, JSON.stringify(K)); }
+  return cid;
+}
+async function agentKeyApi(req, url) {
+  const q = url.searchParams, cid = cidOf(q.get('c')), au = await authOf(q.get('auth'));
+  if (!cid || !au || au.role !== 'admin' || (au.cid || 'main') !== cid) return json({ ok: false, error: 'Ruxsat yo‘q — admin bo‘lib kiring' }, 401);
+  const mk = 'agentkey:' + cid, K = await metaGetJ(mk);
+  const view = k => k ? { ok: true, exists: true, hint: k.hint, at: k.at, used: k.used || null } : { ok: true, exists: false };
+  if (req.method !== 'POST') return json(view(K));
+  const b = (await body(req)) || {};
+  if (b.action === 'revoke') {
+    await ENV.DB.prepare('DELETE FROM meta WHERE k=?').bind(mk).run();
+    await ev(cid, 'admin', au.uid || 'admin', '🤖 API kalit o‘chirildi');
+    return json({ ok: true, exists: false });
+  }
+  if (b.action === 'new') {
+    const a = new Uint8Array(32); crypto.getRandomValues(a);
+    const key = 'hodim_' + cid + '_' + b64u.enc(a);
+    const rec = { h: await sha256hex('ck:' + key), hint: key.slice(0, 8 + cid.length) + '…' + key.slice(-4), at: Date.now(), by: au.uid || 'admin' };
+    await metaSet(mk, JSON.stringify(rec));
+    await ev(cid, 'admin', au.uid || 'admin', K ? '🤖 API kalit yangilandi (eskisi bekor qilindi)' : '🤖 API kalit yaratildi');
+    return json({ ok: true, key, ...view(rec) });
+  }
+  return json({ ok: false, error: 'action: new | revoke' }, 400);
 }
