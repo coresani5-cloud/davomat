@@ -477,13 +477,14 @@ html[data-theme="night"] .theme-sw{background:rgba(6,10,24,.85);border-color:rgb
       <div class="modal-actions" style="margin-top:10px"><button id="bkNow">📤 Hozir zaxira</button><button id="bkLink" class="confirm">🔗 Kanalni ulash</button></div>
       <div id="bkMsg" class="muted" style="font-size:12px;margin-top:6px;white-space:pre-wrap"></div>
     </div>
-    <div class="card">
-      <h3>🤖 API kalit (MUDIR / AI agent)</h3>
-      <div class="muted" style="font-size:12px;line-height:1.5">Kalit orqali AI agent (masalan MUDIR) shu kompaniyaning davomatini o‘qiydi, tahlil qiladi va siz tasdiqlagan e’lon/xabarlarni yuboradi. Kalit faqat yaratilganda <b>bir marta</b> ko‘rinadi — nusxalab, MUDIR ilovasidagi «API kalitlar» bo‘limiga qo‘ying.</div>
-      <div id="akInfo" style="font-size:13px;margin-top:8px" data-notr>—</div>
-      <div id="akBox" style="display:none;margin-top:8px"><input id="akKey" readonly data-notr style="font-family:monospace;font-size:12px" onclick="this.select()"><button id="akCopy" class="btn-main" style="margin-top:6px">📋 Nusxalash</button></div>
-      <div class="modal-actions" style="margin-top:10px"><button id="akDel">🚫 O‘chirish</button><button id="akNew" class="confirm">🔑 Yangi kalit</button></div>
-      <div id="akMsg" class="muted" style="font-size:12px;margin-top:6px"></div>
+    <div class="card" id="aiCard">
+      <h3>🤖 AI agent uchun API kalit</h3>
+      <div class="muted" style="font-size:12px;line-height:1.5">AQLon yoki boshqa AI agent shu kalit bilan kompaniyangiz davomatini o‘qiydi, hisobot oladi va (siz ruxsat bersangiz) e’lon yuboradi. Kalit faqat <b>bir marta</b> ko‘rsatiladi — darhol agentga qo‘ying va hech kimga yubormang.</div>
+      <label style="margin-top:8px;display:block">API manzil</label><input id="aiUrl" readonly data-notr style="font-family:monospace;font-size:12px">
+      <div id="aiState" class="muted" style="font-size:13px;margin-top:8px"></div>
+      <div id="aiKeyBox" style="display:none;margin-top:8px"><label>Kalitingiz (faqat hozir ko‘rinadi)</label><input id="aiKey" readonly data-notr style="font-family:monospace;font-size:12px"><button id="aiCopy" class="btn-main" style="margin-top:8px">📋 Kalitni nusxalash</button></div>
+      <div class="modal-actions" style="margin-top:10px"><button id="aiDel">🗑 O‘chirish</button><button id="aiNew" class="confirm">🔑 Kalit yaratish</button></div>
+      <div id="aiMsg" class="muted" style="font-size:12px;margin-top:6px"></div>
     </div>
     <div class="card">
       <h3>🏢 Kompaniya ma'lumotlari</h3>
@@ -1635,7 +1636,7 @@ function updateNearBanner(){
  el.className='near-banner '+cls;el.textContent=txt;el.style.display='block';
 }
 function renderAdminCompany(){
- const st=data.settings||{};renderBioCards();try{renderRefCard()}catch(_){}{const c=coSched();$('coWS').value=c.start;$('coWE').value=c.end;$('coLS').value=c.lunchStart;$('coLE').value=c.lunchEnd;$('coWeek').innerHTML=weekRowsHTML('cowk','co',data.settings);if(Object.keys(data.settings.week||{}).length)$('coWeekBox').open=true;}renderOffSettings();$('tgTime').value=st.tgTime||'';akLoad();
+ const st=data.settings||{};renderBioCards();try{renderRefCard()}catch(_){}{const c=coSched();$('coWS').value=c.start;$('coWE').value=c.end;$('coLS').value=c.lunchStart;$('coLE').value=c.lunchEnd;$('coWeek').innerHTML=weekRowsHTML('cowk','co',data.settings);if(Object.keys(data.settings.week||{}).length)$('coWeekBox').open=true;}renderOffSettings();$('tgTime').value=st.tgTime||'';
  $('coName').value=st.company||'';$('coHours').value=st.hours||'';$('noticeText').value=st.notice||'';
 }
 function screen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')}
@@ -1763,7 +1764,7 @@ $('pinEnter').onclick=async()=>{
 function enterApp(restoreTab){
  saveSession();
  loadCfg().then(()=>{try{if(authRole==='admin')updCtlBadge();else{faceWarm()}}catch(_){}});renderAnn();if(authRole==='emp')setTimeout(()=>flushMarks(),300);
- if(loginType==='admin'){securityMigrate().catch(()=>{});renderSubWarn();fetch(fb(PUBLIC_URL),{method:'PUT',body:JSON.stringify(publicCopy())}).catch(()=>{});cleanupOldPhotos();renderAdmin();screen('admin');$('pinWarn').style.display=mustChangeAdminPin?'block':'none';maybeOfferBio('admin','admin','Admin');{const hs=history.state||{};if(restoreTab&&restoreTab!=='attendance'&&hs.s==='admin'&&hs.tab===restoreTab&&hs.fromHome){showTab('admin',restoreTab)}else{navReplace({s:'admin',tab:'attendance'});if(restoreTab&&restoreTab!=='attendance'){showTab('admin',restoreTab);navPush({s:'admin',tab:restoreTab,fromHome:1})}}}}
+ if(loginType==='admin'){securityMigrate().catch(()=>{});renderSubWarn();fetch(fb(PUBLIC_URL),{method:'PUT',body:JSON.stringify(publicCopy())}).catch(()=>{});cleanupOldPhotos();renderAdmin();screen('admin');setTimeout(openAiFromHash,50);$('pinWarn').style.display=mustChangeAdminPin?'block':'none';maybeOfferBio('admin','admin','Admin');{const hs=history.state||{};if(restoreTab&&restoreTab!=='attendance'&&hs.s==='admin'&&hs.tab===restoreTab&&hs.fromHome){showTab('admin',restoreTab)}else{navReplace({s:'admin',tab:'attendance'});if(restoreTab&&restoreTab!=='attendance'){showTab('admin',restoreTab);navPush({s:'admin',tab:restoreTab,fromHome:1})}}}}
  else{try{localStorage.setItem(DEVICE_EMP_KEY,selectedEmployee)}catch(e){}try{fbWrite(node(`push/lang/${selectedEmployee}`),'PUT',LANG,true)}catch(_){}renderEmployee();screen('employee');startReminderWatcher();refreshPushCard();enablePush(selectedEmployee,!!loginPin);maybeOfferBio('emp',selectedEmployee,emp(selectedEmployee)?.name);{const hs=history.state||{};if(restoreTab&&restoreTab!=='dash'&&hs.s==='employee'&&hs.tab===restoreTab&&hs.fromHome){showTab('employee',restoreTab)}else{navReplace({s:'employee',tab:'dash'});if(restoreTab&&restoreTab!=='dash'){showTab('employee',restoreTab);navPush({s:'employee',tab:restoreTab,fromHome:1})}}}}
 }
 
@@ -2316,7 +2317,7 @@ document.querySelectorAll('#admin .tabs button').forEach(b=>b.onclick=()=>{
  $('adminStats').style.display=b.dataset.atab==='stats'?'block':'none';
  $('adminEmployees').style.display=b.dataset.atab==='employees'?'block':'none';
  $('adminLocation').style.display=b.dataset.atab==='location'?'block':'none';
- $('adminCompanyTab').style.display=b.dataset.atab==='company'?'block':'none';
+ $('adminCompanyTab').style.display=b.dataset.atab==='company'?'block':'none';if(b.dataset.atab==='company')renderAi();
  $('adminPayroll').style.display=b.dataset.atab==='payroll'?'block':'none';
  $('adminLeaves').style.display=b.dataset.atab==='leaves'?'block':'none';
  $('adminBirthdays').style.display=b.dataset.atab==='birthdays'?'block':'none';
@@ -2786,15 +2787,27 @@ $('apSave').onclick=async()=>{
 $('tgSave').onclick=async()=>{await loadRemote();data.settings=data.settings||{};data.settings.tgTime=$('tgTime').value;save();$('tgMsg').textContent=$('tgTime').value?`✅ Saqlandi. Har kuni ${$('tgTime').value} da hisobot keladi.`:'Hisobot o‘chirildi.'};
 const tgApi=async(ep,el)=>{$(el).textContent='Kuting…';try{const r=await fetch(API_URL+'/api/'+ep+'?c='+encodeURIComponent(CO)+'&auth='+encodeURIComponent(authToken||''));$(el).textContent=await r.text()}catch(e){$(el).textContent='Serverga ulanib bo‘lmadi.'}};
 document.querySelectorAll('.co-code').forEach(x=>x.textContent=CO);
-// ---- 🤖 API kalit (AI agent uchun) ----
-const akDate=t=>t?new Date(t).toLocaleString('uz-UZ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
-const akApi=async(body)=>{const r=await fetch(API_URL+'/api/agent-key?c='+encodeURIComponent(CO)+'&auth='+encodeURIComponent(authToken||''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||('Xato '+r.status));return j;};
-const akShow=j=>{$('akInfo').innerHTML=j.exists?('✅ Kalit bor: <b>'+j.hint+'</b><br><span class="muted">Yaratilgan: '+akDate(j.at)+' · Oxirgi ishlatilgan: '+(j.used?akDate(j.used):'hali yo‘q')+'</span>'):'Kalit yaratilmagan';$('akDel').disabled=!j.exists;$('akNew').textContent=j.exists?'🔄 Yangilash':'🔑 Yangi kalit';};
-async function akLoad(){try{akShow(await akApi());}catch(e){$('akInfo').textContent='⚠️ '+e.message;}}
-$('akNew').onclick=async()=>{if($('akDel').disabled===false&&!confirm('Yangi kalit yaratilsa, eskisi darhol ishlamay qoladi. Davom etasizmi?'))return;$('akMsg').textContent='Kuting…';try{const j=await akApi({action:'new'});akShow(j);$('akKey').value=j.key;$('akBox').style.display='block';$('akMsg').textContent='Kalitni hozir nusxalab oling — u qayta ko‘rsatilmaydi.';}catch(e){$('akMsg').textContent='⚠️ '+e.message;}};
-$('akCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('akKey').value);$('akMsg').textContent='📋 Nusxalandi. Endi MUDIR → Sozlamalar → API kalitlar ga qo‘ying.';}catch(e){$('akKey').select();document.execCommand('copy');$('akMsg').textContent='📋 Nusxalandi.';}};
-$('akDel').onclick=async()=>{if(!confirm('Kalit o‘chirilsa, AI agent bu kompaniya ma’lumotlariga kira olmaydi. O‘chirasizmi?'))return;try{akShow(await akApi({action:'revoke'}));$('akBox').style.display='none';$('akKey').value='';$('akMsg').textContent='Kalit o‘chirildi.';}catch(e){$('akMsg').textContent='⚠️ '+e.message;}};
 $('tgNow').onclick=()=>tgApi('tg-now','tgMsg');$('tgLink').onclick=()=>tgApi('tg-setup','tgMsg');$('bkNow').onclick=()=>tgApi('backup-now','bkMsg');$('bkLink').onclick=()=>tgApi('backup-setup','bkMsg');
+// ---------- AI agent uchun API kalit ----------
+const aiApi=async(post,b)=>{const r=await fetch(API_URL+'/api/agent-key?c='+encodeURIComponent(CO)+'&auth='+encodeURIComponent(authToken||''),post?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});return r.json()};
+const aiDate=t=>t?new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+let aiHas=false;
+async function renderAi(){
+ $('aiUrl').value=API_URL+'/api/agent';let r=null;try{r=await aiApi()}catch(e){}
+ if(!r||!r.ok){$('aiState').textContent=(r&&r.error)||'Serverga ulanib bo‘lmadi.';return}
+ aiHas=!!r.exists;
+ $('aiState').innerHTML=r.exists?`✅ Kalit bor: <b>${esc(r.hint||'')}</b><br>Yaratilgan: ${aiDate(r.at)} · Oxirgi ishlatilgan: ${r.used?aiDate(r.used):'hali yo‘q'}`:'Kalit hali yaratilmagan.';
+ $('aiNew').textContent=r.exists?'🔄 Yangi kalit':'🔑 Kalit yaratish';$('aiDel').style.display=r.exists?'':'none'}
+$('aiNew').onclick=async()=>{
+ if(aiHas&&!confirm('Yangi kalit yaratilsa, eskisi darhol ishlamay qoladi. Davom etasizmi?'))return;
+ $('aiMsg').textContent='Kuting…';let r=null;try{r=await aiApi(1,{action:'new'})}catch(e){}
+ if(!r||!r.ok||!r.key){$('aiMsg').textContent=(r&&r.error)||'Kalit yaratib bo‘lmadi — internetni tekshiring.';return}
+ $('aiKey').value=r.key;$('aiKeyBox').style.display='block';$('aiMsg').textContent='⚠️ Kalitni hozir nusxalab agentga qo‘ying — u qayta ko‘rsatilmaydi.';renderAi()};
+$('aiCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('aiKey').value);$('aiMsg').textContent='✅ Nusxalandi. Endi agent sozlamasiga qo‘ying.'}catch(e){$('aiKey').select();try{document.execCommand('copy');$('aiMsg').textContent='✅ Nusxalandi'}catch(_){$('aiMsg').textContent='Kalitni belgilab nusxalang.'}}};
+$('aiDel').onclick=async()=>{if(!confirm('Kalit o‘chirilsinmi? Agent ulanishi darhol uziladi.'))return;try{await aiApi(1,{action:'revoke'})}catch(e){}$('aiKeyBox').style.display='none';$('aiKey').value='';$('aiMsg').textContent='Kalit o‘chirildi.';renderAi()};
+function openAiFromHash(){if(location.hash!=='#ai'||authRole!=='admin')return;const b=document.querySelector('#admin .tabs [data-atab="company"]');if(b)b.click();setTimeout(()=>{const c=$('aiCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},200)}
+window.addEventListener('hashchange',openAiFromHash);
+
 // ---------- Dam olish kunlari va bayramlar ----------
 function renderOffSettings(){
  const co=companyOff();
