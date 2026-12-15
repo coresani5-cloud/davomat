@@ -1,5 +1,5 @@
 // HODIM service worker
-const CACHE = 'hodim-v5';
+const CACHE = 'hodim-v6';
 const FACE_CACHE = 'hodim-face-v1'; // Face ID kutubxonasi (bir marta yuklanadi, internetsiz ham ishlaydi)
 const SHELL = ['./', 'index.html', 'hodim-manifest.json', 'hodim-192.png', 'hodim-512.png'];
 

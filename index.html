@@ -206,6 +206,7 @@ label{color:#a9c1e6;letter-spacing:.3px}
 .pinpad .kr .sh{color:#7fe9ff}
 .record:has(.photo-row){grid-template-columns:auto 1fr auto}.photo-row img{width:50px;height:50px}
 /* ======== REJIM ALMASHTIRGICH (quyosh / oy) ======== */
+.theme-pick button{font-size:15px}
 .theme-sw{position:fixed;right:0;top:42%;z-index:65;display:flex;flex-direction:column;gap:3px;padding:4px 3px 4px 4px;border-radius:16px 0 0 16px;background:rgba(10,24,72,.72);border:1px solid rgba(140,220,255,.45);border-right:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 14px rgba(95,227,255,.3);opacity:.92}
 .theme-sw button{width:26px;height:26px;border-radius:50%;border:0;background:transparent;font-size:14px;line-height:26px;padding:0;cursor:pointer;opacity:.45;transition:opacity .2s,background .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
 .theme-sw button.on{opacity:1;background:linear-gradient(135deg,#1f8bff,#5b4dff);box-shadow:0 0 12px rgba(95,227,255,.55)}
@@ -264,7 +265,6 @@ html[data-theme="night"] .theme-sw{background:rgba(6,10,24,.85);border-color:rgb
 </style>
 </head>
 <body>
-<div class="theme-sw" id="themeSw"><button data-theme-set="day" title="Kunduzgi rejim" aria-label="Kunduzgi rejim">☀️</button><button data-theme-set="night" title="Kechki rejim" aria-label="Kechki rejim">🌙</button></div>
 <div class="app">
 
 <section id="role" class="screen active">
@@ -441,6 +441,7 @@ html[data-theme="night"] .theme-sw{background:rgba(6,10,24,.85);border-color:rgb
   </div>
   <div id="adminCompanyTab" style="display:none">
     <div id="refCard" class="card ref-card" style="display:none"></div>
+    <div class="card theme-card"><h3>🎨 Ko‘rinish</h3><div class="seg theme-pick"><button type="button" data-theme-set="day">☀️ Kunduzgi</button><button type="button" data-theme-set="night">🌙 Tungi</button></div></div>
     <div class="card">
       <h3>🕘 Ish vaqti va tushlik</h3>
       <div class="muted" style="font-size:12px">Barcha xodimlar uchun umumiy. Kerak bo‘lsa, har bir xodimga alohida «Xodimlar» bo‘limida o‘zgartiriladi.</div>
@@ -2505,6 +2506,7 @@ function renderEmpProfile(){
      const r=await fetch(fb(CLOUD_URL.replace(/\.json$/,`/employees/${idx}/pin.json`)),{method:'PUT',body:JSON.stringify(v)}).catch(()=>null);
      const okw=r&&r.ok;$('selfPinMsg').textContent=okw?'✅ Saqlandi.':'Saqlab bo‘lmadi — internetni tekshiring.';$('selfPinMsg').style.color=okw?'#57d38c':'#ff8fa3'})();
  };
+ $('empProfile').insertAdjacentHTML('beforeend','<div class="card theme-card"><h3>🎨 Ko‘rinish</h3><div class="seg theme-pick"><button type="button" data-theme-set="day">☀️ Kunduzgi</button><button type="button" data-theme-set="night">🌙 Tungi</button></div></div>');applyTheme(document.documentElement.dataset.theme);
 }
 
 
@@ -2908,9 +2910,9 @@ async function softRefresh(force){
 // ---------- KUNDUZGI / TUNGI REJIM ----------
 function applyTheme(t){t=t==='night'?'night':'day';document.documentElement.dataset.theme=t;try{localStorage.setItem('HODIM_THEME',t)}catch(_){}
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='night'?'#03050d':'#0a1a48');
- document.querySelectorAll('#themeSw [data-theme-set]').forEach(b=>b.classList.toggle('on',b.dataset.themeSet===t))}
+ document.querySelectorAll('[data-theme-set]').forEach(b=>b.classList.toggle('on',b.dataset.themeSet===t))}
 applyTheme(document.documentElement.dataset.theme);
-document.querySelectorAll('#themeSw [data-theme-set]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();applyTheme(b.dataset.themeSet)}));
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-theme-set]');if(!b)return;e.preventDefault();applyTheme(b.dataset.themeSet)});
 // Har 60 soniyada (ilova ekranda bo'lsa) yangiliklarni olib turadi
 setInterval(()=>{if(!document.hidden&&authRole&&!typingNow()&&!$('cameraModal').classList.contains('show'))softRefresh(false)},60000);
 // Ekranni pastga tortib yangilash — turgan sahifada qoladi
