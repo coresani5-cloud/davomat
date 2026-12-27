@@ -1,4 +1,5 @@
 # SarHisob
 
-Savdo va hisob-kitob platformasi (bitta `index.html` fayl). Vercel'da `Root Directory` = `sarhisob`.
+- Sotuvchi paneli: `/sarhisob/` (index.html)
+- Manager paneli: `/sarhisob/manager/` (alohida ilova)
 Yordam: Telegram @kh_sardorbekk

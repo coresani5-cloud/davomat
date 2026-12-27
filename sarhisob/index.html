@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SarHisob — Savdo va hisob-kitob platformasi</title>
+<title>SarHisob — Sotuvchi paneli</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1437">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="SarHisob is a trading and accounting platform in Uzbek, similar to 1C or KSB. It has a dashboard with revenue charts, a fast point-of-sale cashier screen, product and stock management, purchases, customers and suppliers with debt (nasiya) tracking, expenses, reports and settings. Dark navy sidebar with indigo accents, light cards, demo data included.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
@@ -37,6 +41,7 @@ body.in .app{display:flex}body.in #landing{display:none}
 .role.mg .ri{background:linear-gradient(135deg,#f5b83d,#d97706);box-shadow:0 8px 20px rgba(217,119,6,.45)}
 .role b{font-size:22px;display:block}.role small{opacity:.75;display:block;margin-top:6px;font-size:13.5px;line-height:1.45}
 .role .soon{position:absolute;right:16px;top:16px;font-size:11px;font-weight:700;background:rgba(245,184,61,.2);color:#f5b83d;padding:3px 10px;border-radius:99px}
+#enterBox{display:none;width:min(420px,100%);background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:22px;text-align:center}
 #mgrNote{display:none;margin-top:20px;background:rgba(245,184,61,.12);border:1px solid rgba(245,184,61,.4);border-radius:16px;padding:16px 20px;max-width:740px;width:100%;text-align:left}
 .lg-help{margin-top:30px;opacity:.9;font-size:14px;line-height:1.8}
 .lg-help a{color:#f5b83d;text-decoration:none;font-weight:600}
@@ -222,12 +227,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <body>
 <div id="landing">
   <div class="lg-logo"><img id="lgImg" alt="SarHisob"></div>
-  <div class="lg-sub">Savdo va hisob-kitob platformasi — kirish turini tanlang</div>
-  <div class="roles">
-    <button class="role" data-act="seller"><div class="ri" id="ri1"></div><b>Sotuvchi</b><small>Kassa, savdo, tovarlar, mijozlar, xaridlar va hisobotlar</small></button>
-    <button class="role mg" data-act="manager"><div class="ri" id="ri2"></div><b>Manager</b><small>Barcha do'konlar va filiallar nazorati, tahlil, xatoliklar</small></button>
-  </div>
-  <div id="connBox"><b>Do'konni ulash</b><div style="opacity:.75;font-size:13px;margin-top:2px">Manager bergan ulanish kodini (yoki havolani) kiriting</div><input id="connCode" placeholder="Masalan: a1b2c3d4e5f6a7b8c9" autocomplete="off"><div id="connMsg"></div><div class="row w"><button class="btn p" data-act="doconnect">Ulanish</button><button class="btn" data-act="offline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">Oflayn ishlash</button></div></div>
+  <div class="lg-sub">Sotuvchi paneli — savdo va hisob-kitob</div>
+  <div id="enterBox" style="display:none"><div style="opacity:.8;font-size:13px">Ulangan do'kon</div><div style="font-size:22px;font-weight:800;margin:4px 0 16px" id="shopName"></div><button class="btn p" data-act="enter" style="padding:14px 34px;font-size:16px;justify-content:center;width:100%">Kirish</button><div style="margin-top:14px"><a style="color:#f5b83d;cursor:pointer;font-size:13px" data-act="reconnect">Boshqa do'konga ulanish</a></div></div>
+  <div id="connBox"><b>Do'konni ulash</b><div style="opacity:.75;font-size:13px;margin-top:2px">Sizga berilgan ulanish kodini (yoki havolani) kiriting</div><input id="connCode" placeholder="Masalan: a1b2c3d4e5f6a7b8c9" autocomplete="off"><div id="connMsg"></div><div class="row w"><button class="btn p" data-act="doconnect">Ulanish</button><button class="btn" data-act="offline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">Oflayn ishlash</button></div></div>
   <div class="lg-help">Yordam: Telegram <a href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener">@kh_sardorbekk</a> · Email: <b>coresani5@gmail.com</b></div>
 </div>
 <div class="app">
@@ -637,7 +639,7 @@ let s_;function pSet(){const s=S.settings;return head('Sozlamalar','Do\'kon ma\'
  <div class="row w"><button class="btn" data-act="backup">${ic('download')}Zaxira nusxa</button><button class="btn" data-act="restore">${ic('upload')}Tiklash</button><button class="btn" data-act="autorestore">Avto-zaxiradan tiklash</button></div><p class="mut" style="margin-top:10px;font-size:12px">Har kuni avtomatik zaxira nusxa olinadi (oxirgi 2 kun). Saqlash: ${IDB.db?'IndexedDB (katta hajm)':'localStorage'}.</p>
  <div style="border-top:1px solid var(--line);margin:16px 0"></div><div class="b" style="margin-bottom:6px">Demo ma'lumotlar</div><p class="mut" style="margin-bottom:10px">${s.demo?'Hozir namunaviy ma\'lumotlar bilan ishlayapsiz.':'Sizning ma\'lumotlaringiz.'}</p>
  <div class="row w"><button class="btn d" data-act="wipe">${ic('trash')}Hammasini tozalash (yangi boshlash)</button><button class="btn" data-act="reseed">Demo qaytarish</button></div></div></div>
- <div class="card" style="margin-top:16px"><h3>${ic('cloud')}Server (bulut)</h3>${connected()?`<p style="margin-bottom:10px">Ulangan: <b>${esc((s_=S.sync.shop||{}).name||'')}</b>${s_.parent?` · filial (${esc(s_.parent)})`:''}<br><span class="mut" style="font-size:12px">Oxirgi sinxron: ${syncSt.last?new Date(syncSt.last).toLocaleTimeString():'—'} · holat: ${({ok:'yaxshi',busy:'jarayonda',err:'xato: '+esc(syncSt.err),bad:'kod yaroqsiz',off:'oflayn'})[syncSt.state]||''}</span></p><div class="row w"><button class="btn p" data-act="syncnow">${ic('cloud')}Hozir sinxronlash</button><button class="btn d" data-act="disconnect">Uzish</button></div>`:`<p class="mut" style="margin-bottom:10px">Hozir ma'lumot faqat shu qurilmada. Manager bergan kodni kiriting — savdolar avtomatik serverga yuboriladi.</p><div class="row w"><input id="set_code" placeholder="Ulanish kodi yoki havola" style="max-width:340px"><button class="btn p" data-act="connset">Ulash</button></div>`}</div>
+ <div class="card" style="margin-top:16px"><h3>${ic('cloud')}Server (bulut)</h3>${connected()?`<p style="margin-bottom:10px">Ulangan: <b>${esc((s_=S.sync.shop||{}).name||'')}</b>${s_.parent?` · filial (${esc(s_.parent)})`:''}<br><span class="mut" style="font-size:12px">Oxirgi sinxron: ${syncSt.last?new Date(syncSt.last).toLocaleTimeString():'—'} · holat: ${({ok:'yaxshi',busy:'jarayonda',err:'xato: '+esc(syncSt.err),bad:'kod yaroqsiz',off:'oflayn'})[syncSt.state]||''}</span></p><div class="row w"><button class="btn p" data-act="syncnow">${ic('cloud')}Hozir sinxronlash</button><button class="btn d" data-act="disconnect">Uzish</button></div>`:`<p class="mut" style="margin-bottom:10px">Hozir ma'lumot faqat shu qurilmada. Sizga berilgan kodni kiriting — savdolar avtomatik serverga yuboriladi.</p><div class="row w"><input id="set_code" placeholder="Ulanish kodi yoki havola" style="max-width:340px"><button class="btn p" data-act="connset">Ulash</button></div>`}</div>
  <div class="card" style="margin-top:16px"><h3>${ic('help')}Yordam</h3><p class="mut" style="margin-bottom:12px">Savol, xatolik yoki taklif bo'lsa bog'laning:</p>
  <div class="row w" style="gap:14px"><a class="btn" href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">Telegram: <b>@kh_sardorbekk</b></a>
  <div class="btn" style="cursor:default">Email: <b>coresani5@gmail.com</b></div><button class="btn sm" data-act="copymail">${ic('copy')}Emailni nusxalash</button></div></div>`}
@@ -666,11 +668,11 @@ const A={
  qty:d=>{const it=cart.items[+d.i];it.qty=Math.max(0,+(it.qty+ +d.d).toFixed(3));if(it.qty<=0)cart.items.splice(+d.i,1);cart.touched=false;cartRender()},
  delitem:d=>{cart.items.splice(+d.i,1);cart.touched=false;cartRender()},clearcart:()=>{cart={items:[],customerId:'',discount:0,dtype:'sum',paid:null,method:'naqd',touched:false};cartRender()},
  zoom:d=>{const p=prodById(d.id);if(!p)return;$('#zoomRoot').innerHTML=`<div class="ov" data-act="zoomclose" style="z-index:90;cursor:zoom-out"><div><div class="zimg">${p.big||p.img?`<img alt="" src="${p.big||p.img}">`:`<div class="zph">${CE[p.category]||'📦'}</div>`}</div><div class="zcap">${esc(p.name)} · ${money(p.price)}</div></div></div>`},zoomclose:()=>{$('#zoomRoot').innerHTML=''},
- seller:()=>{if(connected()||!CLOUD.url){try{sessionStorage.setItem('sh_in','1')}catch(e){}enterApp()}else{$('#connBox').style.display='block';$('#connCode').focus()}},
- manager:()=>{location.href='manager.html'},
+ enter:()=>{try{sessionStorage.setItem('sh_in','1')}catch(e){}enterApp()},
+ reconnect:()=>{$('#enterBox').style.display='none';$('#connBox').style.display='block';$('#connCode').focus()},
  offline:()=>enterApp(),
- doconnect:async()=>{const m=$('#connMsg');m.textContent='';try{m.style.color='#cde';m.textContent='Ulanmoqda…';await connectShop($('#connCode').value);m.textContent='';enterApp()}catch(e){m.style.color='#ffb4b4';m.textContent=(e&&e.name==='AbortError')||/fetch|Failed|network/i.test(String(e&&e.message))?"Serverga ulanib bo'lmadi. Internetni tekshiring yoki «Oflayn ishlash»ni tanlang.":String(e.message||e)}},
- logout:()=>{try{sessionStorage.removeItem('sh_in')}catch(e){}document.body.classList.remove('in')},
+ doconnect:async()=>{const m=$('#connMsg');m.textContent='';try{m.style.color='#cde';m.textContent='Ulanmoqda…';await connectShop($('#connCode').value);m.textContent='';try{sessionStorage.setItem('sh_in','1')}catch(e){}enterApp()}catch(e){m.style.color='#ffb4b4';m.textContent=(e&&e.name==='AbortError')||/fetch|Failed|network/i.test(String(e&&e.message))?"Serverga ulanib bo'lmadi. Internetni tekshiring yoki «Oflayn ishlash»ni tanlang.":String(e.message||e)}},
+ logout:()=>{try{sessionStorage.removeItem('sh_in')}catch(e){}document.body.classList.remove('in');showGate()},
  syncnow:()=>{if(!connected()){toast('Serverga ulanmagan. Sozlamalar → Server bo\'limida ulang')}else syncNow(true)},
  connset:async()=>{try{await connectShop(val('set_code'));toast('Ulandi ✓','ok');render()}catch(e){toast(String(e.message||e),'bad')}},
  disconnect:()=>ask("Do'kon serverdan uziladi (ma'lumot shu qurilmada qoladi). Davom etasizmi?",()=>{S.sync={code:'',since:0,h:{},n:0,touch:[]};save();setSync('off');render()},"Ha, uzish"),
@@ -701,7 +703,7 @@ copymail:async()=>{toast(await copyText('coresani5@gmail.com')?'Email nusxalandi
  backup:()=>exportFile('sarhisob-zaxira.json',JSON.stringify(S),'application/json'),
  restore:()=>modal('Zaxira nusxadan tiklash',`<p class="mut" style="margin-bottom:8px">Zaxira JSON matnini shu yerga qo'ying:</p><textarea id="rs_t" rows="10" autofocus></textarea>`,`<button class="btn" data-act="close">Bekor qilish</button><button class="btn p" data-act="dorestore">Tiklash</button>`),
  dorestore:()=>{if(connected()){toast("Serverga ulangan do'konda tiklash o'chirilgan",'bad');return}try{const o=JSON.parse(val('rs_t'));if(!o.products||!o.sales)throw 0;S=o;save();closeModal();toast('Tiklandi ✓','ok');applyTheme();render()}catch(e){toast("Noto'g'ri format",'bad')}},
- wipe:()=>connected()?toast("Serverga ulangan do'konda tozalash o'chirilgan. Manager bilan bog'laning",'bad'):ask("Barcha tovar, savdo va mijozlar o'chiriladi. Davom etasizmi?",()=>{S={...seed(),products:[],customers:[],suppliers:[],sales:[],purchases:[],expenses:[],payments:[],holds:[]};S.settings.demo=false;S.settings.counter=1;save();render();toast("Yangi boshlandi — tovar qo'shing",'ok')},"Ha, tozalash"),
+ wipe:()=>connected()?toast("Serverga ulangan do'konda tozalash o'chirilgan. Yordam uchun biz bilan bog'laning",'bad'):ask("Barcha tovar, savdo va mijozlar o'chiriladi. Davom etasizmi?",()=>{S={...seed(),products:[],customers:[],suppliers:[],sales:[],purchases:[],expenses:[],payments:[],holds:[]};S.settings.demo=false;S.settings.counter=1;save();render();toast("Yangi boshlandi — tovar qo'shing",'ok')},"Ha, tozalash"),
  autorestore:async()=>{if(connected()){toast("Serverga ulangan do'konda bu amal o'chirilgan",'bad');return}try{const b=IDB.db&&await IDB.get('backup2')||IDB.db&&await IDB.get('backup');if(!valid(b)){toast('Avto-zaxira topilmadi','bad');return}ask('Kecha/oxirgi avto-zaxira holatiga qaytarilsinmi? Hozirgi o\'zgarishlar yo\'qoladi.',()=>{S=migrate(b);save();render();toast('Tiklandi ✓','ok')},'Ha, tiklash')}catch(e){toast('Tiklab bo\'lmadi','bad')}},reseed:()=>connected()?toast("Serverga ulangan do'konda demo qaytarish o'chirilgan",'bad'):ask("Hozirgi ma'lumotlar demo bilan almashtiriladi.",()=>{S=seed();save();render()},'Ha, almashtirish')
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){if(el.tagName==='A')e.preventDefault();f(el.dataset,el,e)}});
@@ -777,19 +779,21 @@ async function connectShop(code){code=String(code||'').trim().replace(/^.*[?&]k=
   else S.sync.shop=r.shop;
   save();await syncNow(true);return r.shop}
 const reportErr=(message,stack)=>{if(!connected()||(syncSt.sent=(syncSt.sent||0)+1)>20||/ResizeObserver/.test(message))return;rpc('app_error',{c:S.sync.code,e:{message:String(message).slice(0,500),stack:String(stack||'').slice(0,3000),page,version:APP_VER,ua:navigator.userAgent}}).catch(()=>{})};
-function enterApp(){document.body.classList.add('in');$('#connBox').style.display='none';render();setSync(connected()?(navigator.onLine?syncSt.state==='off'?'busy':syncSt.state:'off'):'off');syncNow()}
+function showGate(){const c=connected();$('#enterBox').style.display=c?'block':'none';$('#connBox').style.display=c?'none':'block';if(c)$('#shopName').textContent=(S.sync.shop&&S.sync.shop.name)||S.settings.company}
+function enterApp(){document.body.classList.add('in');$('#connBox').style.display='none';$('#enterBox').style.display='none';render();setSync(connected()?(navigator.onLine?syncSt.state==='off'?'busy':syncSt.state:'off'):'off');syncNow()}
 setInterval(()=>{if(connected())syncNow()},20000);addEventListener('online',()=>syncNow());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
 
 /* ============ boot ============ */
 let lastErr='',lastErrT=0;const onErr=m=>{const n=Date.now();if(m===lastErr&&n-lastErrT<3000)return;lastErr=m;lastErrT=n;toast('Xatolik: '+m,'bad')};
 addEventListener('error',e=>{reportErr(e.message||'noma\'lum',e.error&&e.error.stack);onErr(e.message||"noma'lum")});addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.message)||String(e.reason);reportErr(m,e.reason&&e.reason.stack);onErr(m)});
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 (async()=>{
 await load();
-$('#hi').innerHTML=ic('help');$('#lgImg').src=LOGO;$('#ri1').innerHTML=ic('cart');$('#ri2').innerHTML=ic('chart');$('#loi').innerHTML=ic('undo');$('#si').innerHTML=ic('search');$('#pi').innerHTML=ic('plus');$('#burger').innerHTML=ic('menu');
+$('#hi').innerHTML=ic('help');$('#lgImg').src=LOGO;$('#loi').innerHTML=ic('undo');$('#si').innerHTML=ic('search');$('#pi').innerHTML=ic('plus');$('#burger').innerHTML=ic('menu');
 $('#scrim').addEventListener('click',()=>A.menu());
-$('#logoImg').src=LOGO;applyTheme();page=PAGES.find(p=>p[0]===location.hash.slice(1))?location.hash.slice(1):'dashboard';render();setSync(connected()?'busy':'off');
+$('#logoImg').src=LOGO;applyTheme();page=PAGES.find(p=>p[0]===location.hash.slice(1))?location.hash.slice(1):'dashboard';render();setSync(connected()?'busy':'off');showGate();
 const qk=new URLSearchParams(location.search).get('k');
-if(qk){history.replaceState(null,'',location.pathname+location.hash);try{$('#connCode').value=qk;$('#connBox').style.display='block';$('#connMsg').textContent='Ulanmoqda…';await connectShop(qk);enterApp()}catch(e){$('#connMsg').textContent=/fetch|Failed|network|abort/i.test(String(e&&e.message))?"Serverga ulanib bo'lmadi. Internetni tekshiring.":String(e.message||e)}}
+if(qk){history.replaceState(null,'',location.pathname+location.hash);try{$('#connCode').value=qk;$('#enterBox').style.display='none';$('#connBox').style.display='block';$('#connMsg').textContent='Ulanmoqda…';await connectShop(qk);enterApp()}catch(e){$('#connMsg').textContent=/fetch|Failed|network|abort/i.test(String(e&&e.message))?"Serverga ulanib bo'lmadi. Internetni tekshiring.":String(e.message||e)}}
 else if(connected()&&sessionStorage.getItem('sh_in')==='1')enterApp();
 })();
 </script>
