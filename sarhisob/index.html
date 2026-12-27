@@ -41,7 +41,15 @@ body.in .app{display:flex}body.in #landing{display:none}
 .role.mg .ri{background:linear-gradient(135deg,#f5b83d,#d97706);box-shadow:0 8px 20px rgba(217,119,6,.45)}
 .role b{font-size:22px;display:block}.role small{opacity:.75;display:block;margin-top:6px;font-size:13.5px;line-height:1.45}
 .role .soon{position:absolute;right:16px;top:16px;font-size:11px;font-weight:700;background:rgba(245,184,61,.2);color:#f5b83d;padding:3px 10px;border-radius:99px}
-#enterBox{display:none;width:min(420px,100%);background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:22px;text-align:center}
+#landing .gate{width:min(440px,100%);display:flex;flex-direction:column;gap:14px;align-items:stretch}
+#landing .gate .lg-logo{width:100%;margin:0;padding:22px;display:flex;justify-content:center}
+#landing .gate .lg-logo img{width:min(340px,100%)}
+#gConn,#gEnter{display:none;width:100%}
+#landing .gate input{background:#fff;color:#111;border:0;border-radius:16px;padding:15px 16px;font-size:16px;width:100%}
+.gmsg{color:#ffb4b4;font-size:13px;min-height:20px;text-align:center;margin:6px 0 4px}
+.gbtn{width:100%;padding:16px;border:0;border-radius:16px;font-weight:800;font-size:17px;letter-spacing:.3px;cursor:pointer;color:#0b1437;background:linear-gradient(135deg,#ffe48a,#e3a51e 55%,#b9780a);box-shadow:0 12px 32px rgba(217,154,27,.35);transition:.15s}
+.gbtn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #mgrNote{display:none;margin-top:20px;background:rgba(245,184,61,.12);border:1px solid rgba(245,184,61,.4);border-radius:16px;padding:16px 20px;max-width:740px;width:100%;text-align:left}
 .lg-help{margin-top:30px;opacity:.9;font-size:14px;line-height:1.8}
 .lg-help a{color:#f5b83d;text-decoration:none;font-weight:600}
@@ -226,11 +234,20 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </head>
 <body>
 <div id="landing">
-  <div class="lg-logo"><img id="lgImg" alt="SarHisob"></div>
-  <div class="lg-sub">Sotuvchi paneli — savdo va hisob-kitob</div>
-  <div id="enterBox" style="display:none"><div style="opacity:.8;font-size:13px">Ulangan do'kon</div><div style="font-size:22px;font-weight:800;margin:4px 0 16px" id="shopName"></div><button class="btn p" data-act="enter" style="padding:14px 34px;font-size:16px;justify-content:center;width:100%">Kirish</button><div style="margin-top:14px"><a style="color:#f5b83d;cursor:pointer;font-size:13px" data-act="reconnect">Boshqa do'konga ulanish</a></div></div>
-  <div id="connBox"><b>Do'konni ulash</b><div style="opacity:.75;font-size:13px;margin-top:2px">Sizga berilgan ulanish kodini (yoki havolani) kiriting</div><input id="connCode" placeholder="Masalan: a1b2c3d4e5f6a7b8c9" autocomplete="off"><div id="connMsg"></div><div class="row w"><button class="btn p" data-act="doconnect">Ulanish</button><button class="btn" data-act="offline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">Oflayn ishlash</button></div></div>
-  <div class="lg-help">Yordam: Telegram <a href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener">@kh_sardorbekk</a> · Email: <b>coresani5@gmail.com</b></div>
+  <div class="gate">
+    <div class="lg-logo"><img id="lgImg" alt="SarHisob"></div>
+    <div id="gConn">
+      <input id="connCode" placeholder="Do'kon kaliti (kod yoki havola)" autocomplete="off">
+      <div id="connMsg" class="gmsg"></div>
+      <button class="gbtn" data-act="doconnect">Ulanish</button>
+    </div>
+    <div id="gEnter">
+      <div id="pinRow"><input id="gatePin" type="password" inputmode="numeric" maxlength="6" placeholder="Kirish kodi" autocomplete="off" style="text-align:center;letter-spacing:8px;font-size:20px"></div>
+      <div id="pinMsg" class="gmsg"></div>
+      <button class="gbtn" data-act="enter">Kirish</button>
+    </div>
+    <div class="lg-help" style="margin-top:6px">Yordam: Telegram <a href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener">@kh_sardorbekk</a> · Email: <b>coresani5@gmail.com</b></div>
+  </div>
 </div>
 <div class="app">
   <aside class="side" id="side">
@@ -639,6 +656,7 @@ let s_;function pSet(){const s=S.settings;return head('Sozlamalar','Do\'kon ma\'
  <div class="row w"><button class="btn" data-act="backup">${ic('download')}Zaxira nusxa</button><button class="btn" data-act="restore">${ic('upload')}Tiklash</button><button class="btn" data-act="autorestore">Avto-zaxiradan tiklash</button></div><p class="mut" style="margin-top:10px;font-size:12px">Har kuni avtomatik zaxira nusxa olinadi (oxirgi 2 kun). Saqlash: ${IDB.db?'IndexedDB (katta hajm)':'localStorage'}.</p>
  <div style="border-top:1px solid var(--line);margin:16px 0"></div><div class="b" style="margin-bottom:6px">Demo ma'lumotlar</div><p class="mut" style="margin-bottom:10px">${s.demo?'Hozir namunaviy ma\'lumotlar bilan ishlayapsiz.':'Sizning ma\'lumotlaringiz.'}</p>
  <div class="row w"><button class="btn d" data-act="wipe">${ic('trash')}Hammasini tozalash (yangi boshlash)</button><button class="btn" data-act="reseed">Demo qaytarish</button></div></div></div>
+ <div class="card" style="margin-top:16px"><h3>${ic('cog')}Kirish kodi (PIN)</h3><p class="mut" style="margin-bottom:10px">${s.pin?"Kirish kodi qo'yilgan: ilova ochilganda shu kod so'raladi.":"Kod qo'ymasangiz, ilova «Kirish» tugmasi bilan ochiladi. Kod 4–6 ta raqam, faqat shu qurilmada saqlanadi."}</p><div class="row w">${s.pin?'<input id="pin_old" type="password" inputmode="numeric" maxlength="6" placeholder="Joriy kod" style="max-width:140px">':''}<input id="pin_new" type="password" inputmode="numeric" maxlength="6" placeholder="Yangi kod (4–6 raqam)" style="max-width:210px"><button class="btn p" data-act="pinsave">Saqlash</button>${s.pin?'<button class="btn d" data-act="pinremove">Olib tashlash</button>':''}</div></div>
  <div class="card" style="margin-top:16px"><h3>${ic('cloud')}Server (bulut)</h3>${connected()?`<p style="margin-bottom:10px">Ulangan: <b>${esc((s_=S.sync.shop||{}).name||'')}</b>${s_.parent?` · filial (${esc(s_.parent)})`:''}<br><span class="mut" style="font-size:12px">Oxirgi sinxron: ${syncSt.last?new Date(syncSt.last).toLocaleTimeString():'—'} · holat: ${({ok:'yaxshi',busy:'jarayonda',err:'xato: '+esc(syncSt.err),bad:'kod yaroqsiz',off:'oflayn'})[syncSt.state]||''}</span></p><div class="row w"><button class="btn p" data-act="syncnow">${ic('cloud')}Hozir sinxronlash</button><button class="btn d" data-act="disconnect">Uzish</button></div>`:`<p class="mut" style="margin-bottom:10px">Hozir ma'lumot faqat shu qurilmada. Sizga berilgan kodni kiriting — savdolar avtomatik serverga yuboriladi.</p><div class="row w"><input id="set_code" placeholder="Ulanish kodi yoki havola" style="max-width:340px"><button class="btn p" data-act="connset">Ulash</button></div>`}</div>
  <div class="card" style="margin-top:16px"><h3>${ic('help')}Yordam</h3><p class="mut" style="margin-bottom:12px">Savol, xatolik yoki taklif bo'lsa bog'laning:</p>
  <div class="row w" style="gap:14px"><a class="btn" href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">Telegram: <b>@kh_sardorbekk</b></a>
@@ -668,9 +686,12 @@ const A={
  qty:d=>{const it=cart.items[+d.i];it.qty=Math.max(0,+(it.qty+ +d.d).toFixed(3));if(it.qty<=0)cart.items.splice(+d.i,1);cart.touched=false;cartRender()},
  delitem:d=>{cart.items.splice(+d.i,1);cart.touched=false;cartRender()},clearcart:()=>{cart={items:[],customerId:'',discount:0,dtype:'sum',paid:null,method:'naqd',touched:false};cartRender()},
  zoom:d=>{const p=prodById(d.id);if(!p)return;$('#zoomRoot').innerHTML=`<div class="ov" data-act="zoomclose" style="z-index:90;cursor:zoom-out"><div><div class="zimg">${p.big||p.img?`<img alt="" src="${p.big||p.img}">`:`<div class="zph">${CE[p.category]||'📦'}</div>`}</div><div class="zcap">${esc(p.name)} · ${money(p.price)}</div></div></div>`},zoomclose:()=>{$('#zoomRoot').innerHTML=''},
- enter:()=>{try{sessionStorage.setItem('sh_in','1')}catch(e){}enterApp()},
- reconnect:()=>{$('#enterBox').style.display='none';$('#connBox').style.display='block';$('#connCode').focus()},
- offline:()=>enterApp(),
+ enter:()=>{if(S.settings.pin){const m=$('#pinMsg');if(Date.now()<gateLock){m.textContent='Ko\'p xato urinish. '+Math.ceil((gateLock-Date.now())/1000)+' soniya kuting';return}
+   if(!pinOk($('#gatePin').value)){gateFails++;if(gateFails>=5){gateLock=Date.now()+30000;gateFails=0}m.textContent="Kod noto'g'ri";const g=$('#gatePin');g.value='';g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');return}
+   gateFails=0}try{sessionStorage.setItem('sh_in','1')}catch(e){}enterApp()},
+ pinsave:()=>{const n=val('pin_new').trim();if(!/^\d{4,6}$/.test(n)){toast('Kod 4–6 ta raqamdan iborat bo\'lsin','bad');return}if(S.settings.pin&&!pinOk(val('pin_old'))){toast("Joriy kod noto'g'ri",'bad');return}S.settings.pin=pinHash(n);save();toast('Kirish kodi saqlandi ✓','ok');render()},
+ pinremove:()=>{if(!pinOk(val('pin_old'))){toast("Joriy kodni to'g'ri kiriting",'bad');return}delete S.settings.pin;save();toast('Kirish kodi olib tashlandi','ok');render()},
+ 
  doconnect:async()=>{const m=$('#connMsg');m.textContent='';try{m.style.color='#cde';m.textContent='Ulanmoqda…';await connectShop($('#connCode').value);m.textContent='';try{sessionStorage.setItem('sh_in','1')}catch(e){}enterApp()}catch(e){m.style.color='#ffb4b4';m.textContent=(e&&e.name==='AbortError')||/fetch|Failed|network/i.test(String(e&&e.message))?"Serverga ulanib bo'lmadi. Internetni tekshiring yoki «Oflayn ishlash»ni tanlang.":String(e.message||e)}},
  logout:()=>{try{sessionStorage.removeItem('sh_in')}catch(e){}document.body.classList.remove('in');showGate()},
  syncnow:()=>{if(!connected()){toast('Serverga ulanmagan. Sozlamalar → Server bo\'limida ulang')}else syncNow(true)},
@@ -725,6 +746,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='F2'&&page==='kassa'){e.preventDefault();$('#posQ')?.focus()}
   if(e.key==='F9'&&page==='kassa'){e.preventDefault();checkout()}
   if(e.key==='Enter'&&e.target.id==='posQ'){const q=e.target.value.trim().toLowerCase();if(!q)return;const ex=S.products.find(p=>p.barcode===q||p.sku.toLowerCase()===q);const L=S.products.filter(p=>(p.name+p.sku+p.barcode).toLowerCase().includes(q));const p=ex||(L.length===1?L[0]:null);if(p){addCart(p.id);e.target.value='';ui.pos.q='';posGrid();$('#posQ').focus()}else toast(L.length?'Bir nechta tovar topildi — birini tanlang':'Tovar topilmadi','bad')}
+  if(e.key==='Enter'&&e.target.id==='gatePin'){A.enter();return}
+  if(e.key==='Enter'&&e.target.id==='connCode'){A.doconnect();return}
   if(e.key==='Enter'&&e.target.id==='palQ'){$('#palRes a')?.click()}});
 function applyTheme(){document.documentElement.dataset.theme=S.settings.dark?'dark':'';$('#themeBtn').innerHTML=ic(S.settings.dark?'sun':'moon')}
 addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(p&&p!==page)go(p)});
@@ -779,8 +802,9 @@ async function connectShop(code){code=String(code||'').trim().replace(/^.*[?&]k=
   else S.sync.shop=r.shop;
   save();await syncNow(true);return r.shop}
 const reportErr=(message,stack)=>{if(!connected()||(syncSt.sent=(syncSt.sent||0)+1)>20||/ResizeObserver/.test(message))return;rpc('app_error',{c:S.sync.code,e:{message:String(message).slice(0,500),stack:String(stack||'').slice(0,3000),page,version:APP_VER,ua:navigator.userAgent}}).catch(()=>{})};
-function showGate(){const c=connected();$('#enterBox').style.display=c?'block':'none';$('#connBox').style.display=c?'none':'block';if(c)$('#shopName').textContent=(S.sync.shop&&S.sync.shop.name)||S.settings.company}
-function enterApp(){document.body.classList.add('in');$('#connBox').style.display='none';$('#enterBox').style.display='none';render();setSync(connected()?(navigator.onLine?syncSt.state==='off'?'busy':syncSt.state:'off'):'off');syncNow()}
+let gateFails=0,gateLock=0;const pinHash=p=>hsh('sh-pin:'+p),pinOk=p=>!!S.settings.pin&&pinHash(String(p||'').trim())===S.settings.pin;
+function showGate(){const c=connected(),pin=!!S.settings.pin;$('#gEnter').style.display=c?'block':'none';$('#gConn').style.display=c?'none':'block';$('#pinRow').style.display=pin?'block':'none';$('#pinMsg').textContent='';$('#gatePin').value='';if(c&&pin)setTimeout(()=>$('#gatePin').focus(),60);if(!c)setTimeout(()=>$('#connCode').focus(),60)}
+function enterApp(){document.body.classList.add('in');$('#gConn').style.display='none';$('#gEnter').style.display='none';render();setSync(connected()?(navigator.onLine?syncSt.state==='off'?'busy':syncSt.state:'off'):'off');syncNow()}
 setInterval(()=>{if(connected())syncNow()},20000);addEventListener('online',()=>syncNow());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
 
 /* ============ boot ============ */
@@ -793,7 +817,7 @@ $('#hi').innerHTML=ic('help');$('#lgImg').src=LOGO;$('#loi').innerHTML=ic('undo'
 $('#scrim').addEventListener('click',()=>A.menu());
 $('#logoImg').src=LOGO;applyTheme();page=PAGES.find(p=>p[0]===location.hash.slice(1))?location.hash.slice(1):'dashboard';render();setSync(connected()?'busy':'off');showGate();
 const qk=new URLSearchParams(location.search).get('k');
-if(qk){history.replaceState(null,'',location.pathname+location.hash);try{$('#connCode').value=qk;$('#enterBox').style.display='none';$('#connBox').style.display='block';$('#connMsg').textContent='Ulanmoqda…';await connectShop(qk);enterApp()}catch(e){$('#connMsg').textContent=/fetch|Failed|network|abort/i.test(String(e&&e.message))?"Serverga ulanib bo'lmadi. Internetni tekshiring.":String(e.message||e)}}
+if(qk){history.replaceState(null,'',location.pathname+location.hash);try{$('#connCode').value=qk;$('#gEnter').style.display='none';$('#gConn').style.display='block';$('#connMsg').style.color='#cde';$('#connMsg').textContent='Ulanmoqda…';await connectShop(qk);enterApp()}catch(e){$('#connMsg').textContent=/fetch|Failed|network|abort/i.test(String(e&&e.message))?"Serverga ulanib bo'lmadi. Internetni tekshiring.":String(e.message||e)}}
 else if(connected()&&sessionStorage.getItem('sh_in')==='1')enterApp();
 })();
 </script>
