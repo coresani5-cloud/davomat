@@ -51,6 +51,14 @@ body.in .app{display:flex}body.in #landing{display:none}
 .gbtn:hover{filter:brightness(1.07);transform:translateY(-1px)}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #mgrNote{display:none;margin-top:20px;background:rgba(245,184,61,.12);border:1px solid rgba(245,184,61,.4);border-radius:16px;padding:16px 20px;max-width:740px;width:100%;text-align:left}
+.contacts{width:100%;margin-top:4px;border:1px solid rgba(245,184,61,.3);background:rgba(255,255,255,.05);border-radius:16px;padding:8px 18px;text-align:left}
+.contacts .ct{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;opacity:.6;padding:6px 0 2px}
+.contacts .cr{display:flex;align-items:center;gap:10px;padding:10px 0}
+.contacts .cr+.cr{border-top:1px solid rgba(255,255,255,.1)}
+.contacts svg{width:18px;height:18px;fill:none;stroke:#f5b83d;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.contacts .k{opacity:.75;font-size:13px;width:66px}
+.contacts a{margin-left:auto;color:#f5b83d;font-weight:700;font-size:15px;text-decoration:none;letter-spacing:.2px;word-break:break-all;text-align:right}
+.contacts a:hover{text-decoration:underline}
 .lg-help{margin-top:30px;opacity:.9;font-size:14px;line-height:1.8}
 .lg-help a{color:#f5b83d;text-decoration:none;font-weight:600}
 @media(max-width:560px){.roles{grid-template-columns:1fr}}
@@ -246,7 +254,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <div id="pinMsg" class="gmsg"></div>
       <button class="gbtn" data-act="enter">Kirish</button>
     </div>
-    <div class="lg-help" style="margin-top:6px">Yordam: Telegram <a href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener">@kh_sardorbekk</a> · Email: <b>coresani5@gmail.com</b></div>
+    <div class="contacts"><div class="ct">Yordam uchun</div>
+      <div class="cr"><svg viewBox="0 0 24 24"><path d="M22 3L2 11l7 3 2 7 3-5 5 4z"/></svg><span class="k">Telegram</span><a href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener">@kh_sardorbekk</a></div>
+      <div class="cr"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="k">Email</span><a href="mailto:coresani5@gmail.com">coresani5@gmail.com</a></div></div>
   </div>
 </div>
 <div class="app">
