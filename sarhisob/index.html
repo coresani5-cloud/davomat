@@ -203,6 +203,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .pal .res a:hover,.pal .res a.on{background:var(--priSoft)}
 .pal small{color:var(--mut);margin-left:auto}
 .scrim{display:none}
+#syncBtn.ok{color:var(--ok)}#syncBtn.busy{color:var(--pri);animation:pulse 1s infinite}#syncBtn.err{color:var(--warn)}#syncBtn.bad{color:var(--bad)}@keyframes pulse{50%{opacity:.35}}
+#connBox{display:none;margin-top:22px;width:min(480px,100%);background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:20px;text-align:left}
+#connBox input{background:#fff;color:#111;margin:8px 0 12px;font-size:16px;letter-spacing:.5px}
+#connMsg{color:#ffb4b4;font-size:13px;min-height:18px;margin-bottom:8px}
 @media(max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.pos{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr)}}
 @media(max-width:900px){
   .app{padding:0}.side{position:fixed;left:0;top:0;bottom:0;z-index:40;border-radius:0 18px 18px 0;transform:translateX(-105%)}
@@ -221,9 +225,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <div class="lg-sub">Savdo va hisob-kitob platformasi — kirish turini tanlang</div>
   <div class="roles">
     <button class="role" data-act="seller"><div class="ri" id="ri1"></div><b>Sotuvchi</b><small>Kassa, savdo, tovarlar, mijozlar, xaridlar va hisobotlar</small></button>
-    <button class="role mg" data-act="manager"><span class="soon">Tez orada</span><div class="ri" id="ri2"></div><b>Manager</b><small>Do'konlar nazorati, umumiy hisobotlar va boshqaruv</small></button>
+    <button class="role mg" data-act="manager"><div class="ri" id="ri2"></div><b>Manager</b><small>Barcha do'konlar va filiallar nazorati, tahlil, xatoliklar</small></button>
   </div>
-  <div id="mgrNote"><b>Manager paneli hozircha tayyorlanmoqda.</b><br>Hozircha «Sotuvchi» orqali kiring. Savol yoki taklif bo'lsa yozing: Telegram <a href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener" style="color:#f5b83d">@kh_sardorbekk</a> · coresani5@gmail.com</div>
+  <div id="connBox"><b>Do'konni ulash</b><div style="opacity:.75;font-size:13px;margin-top:2px">Manager bergan ulanish kodini (yoki havolani) kiriting</div><input id="connCode" placeholder="Masalan: a1b2c3d4e5f6a7b8c9" autocomplete="off"><div id="connMsg"></div><div class="row w"><button class="btn p" data-act="doconnect">Ulanish</button><button class="btn" data-act="offline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">Oflayn ishlash</button></div></div>
   <div class="lg-help">Yordam: Telegram <a href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener">@kh_sardorbekk</a> · Email: <b>coresani5@gmail.com</b></div>
 </div>
 <div class="app">
@@ -240,6 +244,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <div class="sbox" data-act="palette"><span id="si"></span><span>Tovar, mijoz yoki bo'lim qidirish…</span><kbd>Ctrl K</kbd></div>
       <div class="sp"></div>
       <button class="btn p" data-act="go" data-p="kassa"><span id="pi"></span><span>Yangi savdo</span></button>
+      <div class="ib" data-act="syncnow" id="syncBtn" title="Sinxronlash"></div>
       <div class="ib" data-act="theme" id="themeBtn" title="Tungi rejim"></div>
       <div class="ib" data-act="lowstock" id="bellBtn" title="Kam qolgan tovarlar"></div>
       <div class="ava" style="width:40px;height:40px">S</div>
@@ -295,6 +300,7 @@ dollar:'<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
 copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
 chev:'<path d="M9 18l6-6-6-6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
 printer:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>',
+cloud:'<path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
 tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8zM7 7h.01"/>'
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]||''}</svg>`;
@@ -343,19 +349,19 @@ const IDB={db:null,open(){return new Promise((res,rej)=>{try{if(!window.indexedD
  set(k,v){return new Promise((res,rej)=>{const t=IDB.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}};
 function migrate(o){o.settings=Object.assign({company:"Mening do'konim",address:'',phone:'',footer:'Xaridingiz uchun rahmat!',usd:12750,counter:1,pcounter:1},o.settings||{});
   ['products','customers','suppliers','sales','purchases','expenses','payments','holds'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
-  o.sales.forEach(s=>{if(!Array.isArray(s.items))s.items=[]});o.v=2;return o}
+  o.sales.forEach(s=>{if(!Array.isArray(s.items))s.items=[]});if(!o.sync||typeof o.sync!=='object')o.sync={code:'',since:0,h:{},n:0,touch:[]};o.sync.h=o.sync.h||{};o.sync.touch=o.sync.touch||[];o.sync.n=o.sync.n||0;o.sync.since=o.sync.since||0;o.v=3;return o}
 const valid=o=>o&&typeof o==='object'&&Array.isArray(o.products)&&Array.isArray(o.sales);
 async function readStored(){let raw=null;try{if(IDB.db)raw=await IDB.get('state')}catch(e){}
   if(!valid(raw)){try{const r=localStorage.getItem(KEY);if(r)raw=JSON.parse(r)}catch(e){}}return valid(raw)?raw:null}
 async function load(){try{await IDB.open()}catch(e){IDB.db=null}
   const raw=await readStored();
-  if(raw){S=migrate(raw)}else{S=seed();await flush()}
+  if(raw){S=migrate(raw)}else{S=migrate(seed());await flush()}
   /* kunlik avtomatik zaxira: oxirgi 2 ta nusxa */
   try{const today=ymd(new Date());if(IDB.db&&S.settings.lastBackup!==today){const prev=await IDB.get('backup');if(prev)await IDB.set('backup2',prev);await IDB.set('backup',JSON.parse(JSON.stringify(S)));S.settings.lastBackup=today;await flush()}}catch(e){}
   try{bc=new BroadcastChannel('sarhisob-sync');bc.onmessage=async m=>{if(!m.data||m.data.id===tabId)return;try{const raw=await readStored();if(!raw)return;S=migrate(raw);dataVer++;buildNav();if($('#modalRoot').firstChild)return;if(page==='kassa'){posGrid();cartMini()}else render()}catch(e){}}}catch(e){bc=null}}
 async function flush(){try{if(IDB.db)await IDB.set('state',S);else localStorage.setItem(KEY,JSON.stringify(S));try{bc&&bc.postMessage({id:tabId})}catch(e){}}
   catch(e){if(!warned){warned=true;toast("Xotira to'ldi yoki yopiq! Zaxira nusxa oling (Sozlamalar)",'bad')}}}
-const save=()=>{dataVer++;clearTimeout(saveT);saveT=setTimeout(flush,250)};
+const save=()=>{dataVer++;clearTimeout(saveT);saveT=setTimeout(flush,250);syncSoon()};
 addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(saveT);flush()}});addEventListener('pagehide',()=>{clearTimeout(saveT);flush()});
 
 
@@ -429,7 +435,7 @@ let cart={items:[],customerId:'',discount:0,dtype:'sum',paid:null,method:'naqd',
 function buildNav(){const low=lowList().length;$('#nav').innerHTML=PAGES.map(([k,t,i])=>`<a data-act="go" data-p="${k}" class="${k===page?'on':''}">${ic(i)}<span>${t}</span>${k==='mahsulotlar'&&low?`<span class="badge">${low}</span>`:`<span class="chev">${ic('chev')}</span>`}</a>`).join('');
   $('#bellBtn').innerHTML=ic('bell')+(low?`<span class="dot">${low}</span>`:'')}
 function go(p){if(!PAGES.find(x=>x[0]===p))p='dashboard';page=p;if(location.hash!=='#'+p)history.replaceState(null,'','#'+p);$('#side').classList.remove('open');$('#scrim').classList.remove('open');render()}
-function render(){try{renderInner()}catch(err){console.error(err);$('#view').innerHTML=`<div class="card"><h3>Kutilmagan xatolik</h3><p class="mut" style="margin-bottom:12px">${esc(err&&err.message)}</p><button class="btn p" data-act="go" data-p="dashboard">Bosh sahifaga qaytish</button></div>`}}
+function render(){try{renderInner()}catch(err){console.error(err);reportErr(err&&err.message,err&&err.stack);$('#view').innerHTML=`<div class="card"><h3>Kutilmagan xatolik</h3><p class="mut" style="margin-bottom:12px">${esc(err&&err.message)}</p><button class="btn p" data-act="go" data-p="dashboard">Bosh sahifaga qaytish</button></div>`}}
 function renderInner(){buildNav();const f={dashboard:pDash,kassa:pPos,mahsulotlar:pProd,savdolar:pSales,xaridlar:pPurch,mijozlar:()=>pParty('customer'),yetkazuvchilar:()=>pParty('supplier'),xarajatlar:pExp,hisobotlar:pRep,sozlamalar:pSet}[page];$('#view').innerHTML=f();const a={kassa:posInit,mahsulotlar:prodList,savdolar:salesList,mijozlar:()=>partyList('customer'),yetkazuvchilar:()=>partyList('supplier')}[page];a&&a();$('#view').scrollTop=0}
 const head=(t,sub,right='')=>`<div class="ph"><div><h1>${t}</h1><div class="sub">${sub}</div></div><div class="sp"></div>${right}</div>`;
 
@@ -567,7 +573,7 @@ function salesList(){const L=salesFiltered();const a=L.filter(s=>!s.returned);$(
   $('#salesTbl').innerHTML=(L.length?`<table><thead><tr><th>№</th><th>Sana</th><th>Mijoz</th><th>Tovarlar</th><th class="n">Summa</th><th class="n">Foyda</th><th>Holat</th></tr></thead><tbody>${L.slice(0,200).map(s=>{const c=custById(s.customerId);return `<tr class="cl" data-act="receipt" data-id="${s.id}"><td class="b">${s.no}</td><td>${dt(s.date)}</td><td>${esc(c?c.name:'Oddiy xaridor')}</td><td class="mut">${s.items.length} ta</td><td class="n b">${fmt(s.total)}</td><td class="n ok">${s.returned?'—':fmt(saleProfit(s))}</td>
   <td>${s.returned?'<span class="tag bad">Qaytarilgan</span>':s.paid>=s.total?'<span class="tag ok">To\'langan</span>':`<span class="tag warn">Qarz ${fmt(s.total-s.paid)}</span>`}</td></tr>`}).join('')}</tbody></table>${L.length>200?`<div class="mut" style="padding:10px">Dastlabki 200 ta ko'rsatilmoqda — CSV da hammasi.</div>`:''}`:'<div class="empty">Savdo topilmadi</div>')+
   `<div class="row" style="justify-content:flex-end;gap:24px;padding:12px;border-top:1px solid var(--line);margin-top:6px"><span>Cheklar: <b>${a.length}</b></span><span>Tushum: <b>${money(sum(a,s=>s.total))}</b></span><span>Foyda: <b class="ok">${money(sum(a,saleProfit))}</b></span></div>`}
-function returnSale(id){const s=S.sales.find(x=>x.id===id);if(!s||s.returned)return;ask(`Chek № ${s.no} qaytarilsinmi? Tovarlar omborga qaytadi.`,()=>{s.items.forEach(i=>{const p=prodById(i.pid);if(p)p.stock=+(p.stock+i.qty).toFixed(3)});s.returned=true;save();closeModal();toast('Qaytarildi','ok');render()},'Ha, qaytarish')}
+function returnSale(id){const s=S.sales.find(x=>x.id===id);if(!s||s.returned)return;ask(`Chek № ${s.no} qaytarilsinmi? Tovarlar omborga qaytadi.`,()=>{s.items.forEach(i=>{const p=prodById(i.pid);if(p)p.stock=+(p.stock+i.qty).toFixed(3)});s.returned=true;if(S.sync)S.sync.touch.push(s.id);save();closeModal();toast('Qaytarildi','ok');render()},'Ha, qaytarish')}
 
 /* ---- Purchases ---- */
 function pPurch(){const L=[...S.purchases].sort((a,b)=>new Date(b.date)-new Date(a.date));
@@ -625,12 +631,13 @@ function pRep(){const r=ui.rep.range;const L=live().filter(s=>inRange(s.date,r))
  <div class="card"><h3>Toifalar bo'yicha</h3><div class="bl">${cs.map(([n,v])=>`<div><div class="row" style="justify-content:space-between;margin-bottom:5px"><span>${esc(n)}</span><b>${fmtK(v)}</b></div><div class="bg"><i style="width:${v/cm*100}%"></i></div></div>`).join('')||'<div class="empty">Ma\'lumot yo\'q</div>'}</div></div></div>`}
 
 /* ---- Settings ---- */
-function pSet(){const s=S.settings;return head('Sozlamalar','Do\'kon ma\'lumotlari, valyuta kursi va zaxira nusxa')+
+let s_;function pSet(){const s=S.settings;return head('Sozlamalar','Do\'kon ma\'lumotlari, valyuta kursi va zaxira nusxa')+
  `<div class="grid g2"><div class="card"><h3>Do'kon ma'lumotlari</h3><div class="fg"><div class="full"><label class="f">Do'kon nomi</label><input id="s_co" value="${esc(s.company)}"></div><div><label class="f">Telefon</label><input id="s_ph" value="${esc(s.phone)}"></div><div><label class="f">Dollar kursi (so'm)</label><input id="s_usd" value="${s.usd}"></div><div class="full"><label class="f">Manzil</label><input id="s_ad" value="${esc(s.address)}"></div><div class="full"><label class="f">Chek pastki yozuvi</label><input id="s_ft" value="${esc(s.footer)}"></div></div><button class="btn p" style="margin-top:14px" data-act="saveset">Saqlash</button></div>
  <div class="card"><h3>Ma'lumotlar</h3><p class="mut" style="margin-bottom:12px">Ma'lumotlar shu brauzerda saqlanadi. Boshqa qurilmaga ko'chirish uchun zaxira nusxa oling.</p>
  <div class="row w"><button class="btn" data-act="backup">${ic('download')}Zaxira nusxa</button><button class="btn" data-act="restore">${ic('upload')}Tiklash</button><button class="btn" data-act="autorestore">Avto-zaxiradan tiklash</button></div><p class="mut" style="margin-top:10px;font-size:12px">Har kuni avtomatik zaxira nusxa olinadi (oxirgi 2 kun). Saqlash: ${IDB.db?'IndexedDB (katta hajm)':'localStorage'}.</p>
  <div style="border-top:1px solid var(--line);margin:16px 0"></div><div class="b" style="margin-bottom:6px">Demo ma'lumotlar</div><p class="mut" style="margin-bottom:10px">${s.demo?'Hozir namunaviy ma\'lumotlar bilan ishlayapsiz.':'Sizning ma\'lumotlaringiz.'}</p>
  <div class="row w"><button class="btn d" data-act="wipe">${ic('trash')}Hammasini tozalash (yangi boshlash)</button><button class="btn" data-act="reseed">Demo qaytarish</button></div></div></div>
+ <div class="card" style="margin-top:16px"><h3>${ic('cloud')}Server (bulut)</h3>${connected()?`<p style="margin-bottom:10px">Ulangan: <b>${esc((s_=S.sync.shop||{}).name||'')}</b>${s_.parent?` · filial (${esc(s_.parent)})`:''}<br><span class="mut" style="font-size:12px">Oxirgi sinxron: ${syncSt.last?new Date(syncSt.last).toLocaleTimeString():'—'} · holat: ${({ok:'yaxshi',busy:'jarayonda',err:'xato: '+esc(syncSt.err),bad:'kod yaroqsiz',off:'oflayn'})[syncSt.state]||''}</span></p><div class="row w"><button class="btn p" data-act="syncnow">${ic('cloud')}Hozir sinxronlash</button><button class="btn d" data-act="disconnect">Uzish</button></div>`:`<p class="mut" style="margin-bottom:10px">Hozir ma'lumot faqat shu qurilmada. Manager bergan kodni kiriting — savdolar avtomatik serverga yuboriladi.</p><div class="row w"><input id="set_code" placeholder="Ulanish kodi yoki havola" style="max-width:340px"><button class="btn p" data-act="connset">Ulash</button></div>`}</div>
  <div class="card" style="margin-top:16px"><h3>${ic('help')}Yordam</h3><p class="mut" style="margin-bottom:12px">Savol, xatolik yoki taklif bo'lsa bog'laning:</p>
  <div class="row w" style="gap:14px"><a class="btn" href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">Telegram: <b>@kh_sardorbekk</b></a>
  <div class="btn" style="cursor:default">Email: <b>coresani5@gmail.com</b></div><button class="btn sm" data-act="copymail">${ic('copy')}Emailni nusxalash</button></div></div>`}
@@ -659,7 +666,15 @@ const A={
  qty:d=>{const it=cart.items[+d.i];it.qty=Math.max(0,+(it.qty+ +d.d).toFixed(3));if(it.qty<=0)cart.items.splice(+d.i,1);cart.touched=false;cartRender()},
  delitem:d=>{cart.items.splice(+d.i,1);cart.touched=false;cartRender()},clearcart:()=>{cart={items:[],customerId:'',discount:0,dtype:'sum',paid:null,method:'naqd',touched:false};cartRender()},
  zoom:d=>{const p=prodById(d.id);if(!p)return;$('#zoomRoot').innerHTML=`<div class="ov" data-act="zoomclose" style="z-index:90;cursor:zoom-out"><div><div class="zimg">${p.big||p.img?`<img alt="" src="${p.big||p.img}">`:`<div class="zph">${CE[p.category]||'📦'}</div>`}</div><div class="zcap">${esc(p.name)} · ${money(p.price)}</div></div></div>`},zoomclose:()=>{$('#zoomRoot').innerHTML=''},
- seller:()=>{document.body.classList.add('in');render()},manager:()=>{$('#mgrNote').style.display='block'},logout:()=>{document.body.classList.remove('in');$('#mgrNote').style.display='none'},copymail:async()=>{toast(await copyText('coresani5@gmail.com')?'Email nusxalandi ✓':'coresani5@gmail.com')},
+ seller:()=>{if(connected()||!CLOUD.url){try{sessionStorage.setItem('sh_in','1')}catch(e){}enterApp()}else{$('#connBox').style.display='block';$('#connCode').focus()}},
+ manager:()=>{location.href='manager.html'},
+ offline:()=>enterApp(),
+ doconnect:async()=>{const m=$('#connMsg');m.textContent='';try{m.style.color='#cde';m.textContent='Ulanmoqda…';await connectShop($('#connCode').value);m.textContent='';enterApp()}catch(e){m.style.color='#ffb4b4';m.textContent=(e&&e.name==='AbortError')||/fetch|Failed|network/i.test(String(e&&e.message))?"Serverga ulanib bo'lmadi. Internetni tekshiring yoki «Oflayn ishlash»ni tanlang.":String(e.message||e)}},
+ logout:()=>{try{sessionStorage.removeItem('sh_in')}catch(e){}document.body.classList.remove('in')},
+ syncnow:()=>{if(!connected()){toast('Serverga ulanmagan. Sozlamalar → Server bo\'limida ulang')}else syncNow(true)},
+ connset:async()=>{try{await connectShop(val('set_code'));toast('Ulandi ✓','ok');render()}catch(e){toast(String(e.message||e),'bad')}},
+ disconnect:()=>ask("Do'kon serverdan uziladi (ma'lumot shu qurilmada qoladi). Davom etasizmi?",()=>{S.sync={code:'',since:0,h:{},n:0,touch:[]};save();setSync('off');render()},"Ha, uzish"),
+copymail:async()=>{toast(await copyText('coresani5@gmail.com')?'Email nusxalandi ✓':'coresani5@gmail.com')},
  rmimg:()=>{pendingImg=null;const p=$('#f_prev');if(p)p.innerHTML=thumb({category:val('f_cat')},64);const f=$('#f_img');if(f)f.value=''},discmode:()=>{cart.showDisc=!cart.showDisc;cartRender()},pm:d=>{cart.method=d.m;$$('.pm button').forEach(b=>b.classList.toggle('on',b.dataset.m===d.m))},checkout,
  hold:()=>{if(cart.items.length){S.holds.push({...cart,items:cart.items.map(i=>({...i})),t:new Date().toISOString()});save();A.clearcart();toast("Savat kutishga qo'yildi")}else if(S.holds.length){modal('Kutayotgan savatlar',S.holds.map((h,i)=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>${h.items.length} ta tovar</b> · ${fmt(sum(h.items,x=>x.qty*x.price))} so'm<div class="mut" style="font-size:12px">${ago(h.t)}</div></div><button class="btn sm p" data-act="unhold" data-i="${i}">Ochish</button><button class="btn sm ic d" data-act="delhold" data-i="${i}">${ic('x')}</button></div>`).join(''))}else toast("Kutayotgan savat yo'q")},
  unhold:d=>{cart={...S.holds[+d.i]};S.holds.splice(+d.i,1);save();closeModal();cartRender()},delhold:d=>{S.holds.splice(+d.i,1);save();closeModal();cartRender()},
@@ -685,9 +700,9 @@ const A={
  saveset:()=>{Object.assign(S.settings,{company:val('s_co'),phone:val('s_ph'),address:val('s_ad'),footer:val('s_ft'),usd:num('s_usd')||12750});save();toast('Saqlandi','ok')},
  backup:()=>exportFile('sarhisob-zaxira.json',JSON.stringify(S),'application/json'),
  restore:()=>modal('Zaxira nusxadan tiklash',`<p class="mut" style="margin-bottom:8px">Zaxira JSON matnini shu yerga qo'ying:</p><textarea id="rs_t" rows="10" autofocus></textarea>`,`<button class="btn" data-act="close">Bekor qilish</button><button class="btn p" data-act="dorestore">Tiklash</button>`),
- dorestore:()=>{try{const o=JSON.parse(val('rs_t'));if(!o.products||!o.sales)throw 0;S=o;save();closeModal();toast('Tiklandi ✓','ok');applyTheme();render()}catch(e){toast("Noto'g'ri format",'bad')}},
- wipe:()=>ask("Barcha tovar, savdo va mijozlar o'chiriladi. Davom etasizmi?",()=>{S={...seed(),products:[],customers:[],suppliers:[],sales:[],purchases:[],expenses:[],payments:[],holds:[]};S.settings.demo=false;S.settings.counter=1;save();render();toast("Yangi boshlandi — tovar qo'shing",'ok')},"Ha, tozalash"),
- autorestore:async()=>{try{const b=IDB.db&&await IDB.get('backup2')||IDB.db&&await IDB.get('backup');if(!valid(b)){toast('Avto-zaxira topilmadi','bad');return}ask('Kecha/oxirgi avto-zaxira holatiga qaytarilsinmi? Hozirgi o\'zgarishlar yo\'qoladi.',()=>{S=migrate(b);save();render();toast('Tiklandi ✓','ok')},'Ha, tiklash')}catch(e){toast('Tiklab bo\'lmadi','bad')}},reseed:()=>ask("Hozirgi ma'lumotlar demo bilan almashtiriladi.",()=>{S=seed();save();render()},'Ha, almashtirish')
+ dorestore:()=>{if(connected()){toast("Serverga ulangan do'konda tiklash o'chirilgan",'bad');return}try{const o=JSON.parse(val('rs_t'));if(!o.products||!o.sales)throw 0;S=o;save();closeModal();toast('Tiklandi ✓','ok');applyTheme();render()}catch(e){toast("Noto'g'ri format",'bad')}},
+ wipe:()=>connected()?toast("Serverga ulangan do'konda tozalash o'chirilgan. Manager bilan bog'laning",'bad'):ask("Barcha tovar, savdo va mijozlar o'chiriladi. Davom etasizmi?",()=>{S={...seed(),products:[],customers:[],suppliers:[],sales:[],purchases:[],expenses:[],payments:[],holds:[]};S.settings.demo=false;S.settings.counter=1;save();render();toast("Yangi boshlandi — tovar qo'shing",'ok')},"Ha, tozalash"),
+ autorestore:async()=>{if(connected()){toast("Serverga ulangan do'konda bu amal o'chirilgan",'bad');return}try{const b=IDB.db&&await IDB.get('backup2')||IDB.db&&await IDB.get('backup');if(!valid(b)){toast('Avto-zaxira topilmadi','bad');return}ask('Kecha/oxirgi avto-zaxira holatiga qaytarilsinmi? Hozirgi o\'zgarishlar yo\'qoladi.',()=>{S=migrate(b);save();render();toast('Tiklandi ✓','ok')},'Ha, tiklash')}catch(e){toast('Tiklab bo\'lmadi','bad')}},reseed:()=>connected()?toast("Serverga ulangan do'konda demo qaytarish o'chirilgan",'bad'):ask("Hozirgi ma'lumotlar demo bilan almashtiriladi.",()=>{S=seed();save();render()},'Ha, almashtirish')
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){if(el.tagName==='A')e.preventDefault();f(el.dataset,el,e)}});
 document.addEventListener('input',e=>{const t=e.target,id=t.id;
@@ -712,14 +727,70 @@ document.addEventListener('keydown',e=>{
 function applyTheme(){document.documentElement.dataset.theme=S.settings.dark?'dark':'';$('#themeBtn').innerHTML=ic(S.settings.dark?'sun':'moon')}
 addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(p&&p!==page)go(p)});
 
+/* ============ cloud sync ============ */
+const CLOUD={url:'https://xsxmpsvjcjaqzxufvbtr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzeG1wc3ZqY2phcXp4dWZ2YnRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNTIyMDMsImV4cCI6MjExMzkyODIwM30.rVOtiyjrDRruJN5BuqdO_by8McGKEwK8jGwI3jRCzhA'},APP_VER='1.1.0';
+const KINDS={product:'products',customer:'customers',supplier:'suppliers',purchase:'purchases',expense:'expenses',payment:'payments'};
+const syncSt={state:'off',last:0,err:'',busy:false,t:null,remote:false};
+const connected=()=>!!(S&&S.sync&&S.sync.code);
+async function rpc(fn,args,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch(CLOUD.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key},body:JSON.stringify(args),signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+const hsh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length};
+const pub=(k,e)=>{if(k==='product'&&e.big){const r={...e};delete r.big;return r}return e};
+const settingsRec=()=>({company:S.settings.company,address:S.settings.address,phone:S.settings.phone,footer:S.settings.footer,usd:S.settings.usd});
+function collectOps(){const sy=S.sync,ops=[];
+  for(const k in KINDS){const arr=S[KINDS[k]],hm=sy.h[k]||(sy.h[k]={}),seen={};for(const e of arr){seen[e.id]=1;const d=pub(k,e),h=hsh(JSON.stringify(d));if(hm[e.id]!==h)ops.push({k,i:e.id,d,x:false,h})}for(const id in hm)if(!seen[id])ops.push({k,i:id,d:null,x:true,h:null})}
+  const hs=sy.h.settings||(sy.h.settings={}),sd=settingsRec(),sh=hsh(JSON.stringify(sd));if(hs.main!==sh)ops.push({k:'settings',i:'main',d:sd,x:false,h:sh});
+  const sa=S.sales;if(sy.n>sa.length)sy.n=0;for(let i=sy.n;i<sa.length;i++)ops.push({k:'sale',i:sa[i].id,d:sa[i],x:false,sale:1});
+  for(const id of sy.touch){const x=sa.find(q=>q.id===id);if(x)ops.push({k:'sale',i:id,d:x,x:false,touch:1})}
+  return ops}
+async function pushAll(){const sy=S.sync,nAt=S.sales.length,tAt=sy.touch.slice(),ops=collectOps();if(!ops.length)return 0;
+  for(let i=0;i<ops.length;i+=300){const part=ops.slice(i,i+300);const r=await rpc('app_push',{c:sy.code,ops:part.map(o=>({k:o.k,i:o.i,d:o.d,x:o.x})),ver:APP_VER});if(!r||!r.ok)throw new Error('kod yaroqsiz');
+    for(const o of part){if(o.sale||o.touch)continue;const hm=sy.h[o.k]||(sy.h[o.k]={});if(o.x)delete hm[o.i];else hm[o.i]=o.h}}
+  sy.n=Math.max(sy.n,nAt);sy.touch=sy.touch.filter(id=>!tAt.includes(id));return ops.length}
+function applyRows(rows){const sy=S.sync;let ch=false;const fresh=[];let sidx=null;
+  for(const r of rows){const k=r.k;
+    if(k==='settings'){const hs=sy.h.settings||(sy.h.settings={});if(!r.x&&r.d&&(hs.main===undefined||hs.main===hsh(JSON.stringify(settingsRec())))){Object.assign(S.settings,r.d);hs.main=hsh(JSON.stringify(settingsRec()));ch=true}continue}
+    if(k==='sale'){if(!sidx)sidx=new Map(S.sales.map((x,i)=>[x.id,i]));const ix=sidx.get(r.i);if(r.x)continue;
+      if(ix===undefined){fresh.push(r.d);sidx.set(r.i,-1)}else if(ix>=0&&!sy.touch.includes(r.i)&&JSON.stringify(S.sales[ix])!==JSON.stringify(r.d)){S.sales[ix]=r.d;ch=true}continue}
+    if(!KINDS[k])continue;const arr=S[KINDS[k]],hm=sy.h[k]||(sy.h[k]={});const ix=arr.findIndex(e=>e.id===r.i),loc=ix>=0?arr[ix]:null;
+    if(loc&&hsh(JSON.stringify(pub(k,loc)))!==hm[r.i])continue;
+    if(r.x){if(ix>=0){arr.splice(ix,1);ch=true}delete hm[r.i];continue}
+    const m=(k==='product'&&loc&&loc.big)?{...r.d,big:loc.big}:r.d;if(ix>=0)arr[ix]=m;else arr.push(m);hm[r.i]=hsh(JSON.stringify(pub(k,r.d)));ch=true}
+  if(fresh.length){S.sales.splice(sy.n,0,...fresh);sy.n+=fresh.length;ch=true}
+  return ch}
+async function pullAll(){let more=true,g=0,ch=false;while(more&&g++<200){const r=await rpc('app_pull',{c:S.sync.code,since:S.sync.since,lim:1000});if(!r||!r.ok)throw new Error('kod yaroqsiz');if(applyRows(r.rows))ch=true;S.sync.since=r.seq;more=!!r.more}return ch}
+function setSync(st){syncSt.state=st;const b=$('#syncBtn');if(!b)return;b.className='ib '+st;b.innerHTML=ic('cloud');b.title=({off:connected()?'Oflayn — internet yo\'q':'Serverga ulanmagan (faqat shu qurilmada)',ok:"Sinxronlangan"+(syncSt.last?' · '+new Date(syncSt.last).toTimeString().slice(0,5):''),busy:'Sinxronlanmoqda…',err:'Sinxron xato: '+syncSt.err,bad:"Ulanish kodi yaroqsiz — Sozlamalarda qayta ulang"})[st]||''}
+async function syncNow(manual){if(!connected()||syncSt.busy)return;if(!navigator.onLine){setSync('off');if(manual)toast('Internet yo\'q','bad');return}
+  syncSt.busy=true;setSync('busy');let ch=false;
+  try{await pushAll();ch=await pullAll();syncSt.last=Date.now();syncSt.err='';setSync('ok');if(manual)toast('Sinxronlandi ✓','ok')}
+  catch(e){syncSt.err=String((e&&e.message)||e);setSync(syncSt.err==='kod yaroqsiz'?'bad':'err');if(manual)toast('Sinxron xato: '+syncSt.err,'bad')}
+  finally{syncSt.busy=false;dataVer++;clearTimeout(saveT);flush()}
+  if(ch&&!$('#modalRoot').firstChild){buildNav();if(page==='kassa'){posGrid();cartMini()}else render()}}
+function syncSoon(){if(!connected())return;clearTimeout(syncSt.t);syncSt.t=setTimeout(()=>syncNow(),2500)}
+function emptyState(keep){const e=seed();['products','customers','suppliers','sales','purchases','expenses','payments','holds'].forEach(k=>e[k]=[]);e.settings=Object.assign({},e.settings,keep||{},{demo:false,counter:1,pcounter:1});return migrate(e)}
+async function connectShop(code){code=String(code||'').trim().replace(/^.*[?&]k=/,'').replace(/[^a-zA-Z0-9]/g,'');if(!code)throw new Error('Kodni kiriting');
+  const r=await rpc('app_connect',{c:code});if(!r||!r.ok)throw new Error("Kod noto'g'ri yoki do'kon o'chirilgan");
+  if(!(S.sync&&S.sync.code===code)){
+    const real=!S.settings.demo&&(S.products.length||S.sales.length);
+    if(r.count>0){try{if(IDB.db)await IDB.set('pre-connect',S)}catch(e){}S=emptyState({company:r.shop.name})}
+    else if(!real){S=emptyState({company:r.shop.name})}
+    S.sync={code,since:0,h:{},n:0,touch:[],shop:r.shop}}
+  else S.sync.shop=r.shop;
+  save();await syncNow(true);return r.shop}
+const reportErr=(message,stack)=>{if(!connected()||(syncSt.sent=(syncSt.sent||0)+1)>20||/ResizeObserver/.test(message))return;rpc('app_error',{c:S.sync.code,e:{message:String(message).slice(0,500),stack:String(stack||'').slice(0,3000),page,version:APP_VER,ua:navigator.userAgent}}).catch(()=>{})};
+function enterApp(){document.body.classList.add('in');$('#connBox').style.display='none';render();setSync(connected()?(navigator.onLine?syncSt.state==='off'?'busy':syncSt.state:'off'):'off');syncNow()}
+setInterval(()=>{if(connected())syncNow()},20000);addEventListener('online',()=>syncNow());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+
 /* ============ boot ============ */
 let lastErr='',lastErrT=0;const onErr=m=>{const n=Date.now();if(m===lastErr&&n-lastErrT<3000)return;lastErr=m;lastErrT=n;toast('Xatolik: '+m,'bad')};
-addEventListener('error',e=>onErr(e.message||"noma'lum"));addEventListener('unhandledrejection',e=>onErr((e.reason&&e.reason.message)||String(e.reason)));
+addEventListener('error',e=>{reportErr(e.message||'noma\'lum',e.error&&e.error.stack);onErr(e.message||"noma'lum")});addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.message)||String(e.reason);reportErr(m,e.reason&&e.reason.stack);onErr(m)});
 (async()=>{
 await load();
 $('#hi').innerHTML=ic('help');$('#lgImg').src=LOGO;$('#ri1').innerHTML=ic('cart');$('#ri2').innerHTML=ic('chart');$('#loi').innerHTML=ic('undo');$('#si').innerHTML=ic('search');$('#pi').innerHTML=ic('plus');$('#burger').innerHTML=ic('menu');
 $('#scrim').addEventListener('click',()=>A.menu());
-$('#logoImg').src=LOGO;applyTheme();page=PAGES.find(p=>p[0]===location.hash.slice(1))?location.hash.slice(1):'dashboard';render();
+$('#logoImg').src=LOGO;applyTheme();page=PAGES.find(p=>p[0]===location.hash.slice(1))?location.hash.slice(1):'dashboard';render();setSync(connected()?'busy':'off');
+const qk=new URLSearchParams(location.search).get('k');
+if(qk){history.replaceState(null,'',location.pathname+location.hash);try{$('#connCode').value=qk;$('#connBox').style.display='block';$('#connMsg').textContent='Ulanmoqda…';await connectShop(qk);enterApp()}catch(e){$('#connMsg').textContent=/fetch|Failed|network|abort/i.test(String(e&&e.message))?"Serverga ulanib bo'lmadi. Internetni tekshiring.":String(e.message||e)}}
+else if(connected()&&sessionStorage.getItem('sh_in')==='1')enterApp();
 })();
 </script>
 </body>
