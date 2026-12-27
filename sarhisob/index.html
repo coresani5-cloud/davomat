@@ -150,7 +150,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .bl .bg{flex:1;height:8px;background:var(--bg);border-radius:9px;overflow:hidden}
 .bl .bg i{display:block;height:100%;background:linear-gradient(90deg,#6366f1,#8b7cf6);border-radius:9px}
 /* pos */
-.pos{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.35fr);gap:16px;height:calc(100vh - 215px);min-height:520px}
+.pos{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px;height:calc(100vh - 215px);min-height:520px}
 .pos .left{display:flex;flex-direction:column;min-height:0}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px;overflow:auto;padding:4px 4px 10px;flex:1;align-content:start}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;transition:.12s}
@@ -235,7 +235,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
   .app{padding:0}.side{position:fixed;left:0;top:0;bottom:0;z-index:40;border-radius:0 18px 18px 0;transform:translateX(-105%)}
   .side.open{transform:none}.scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
   .ib.burger{display:grid}.main{padding:8px 10px 0}
-  .g2,.g3{grid-template-columns:1fr}.pos{grid-template-columns:1fr;height:auto}.pos .left{height:60vh}.cart{min-height:520px}
+  .g2,.g3{grid-template-columns:1fr}.pos{grid-template-columns:1fr;height:auto}.pos .left{height:auto}.cart{min-height:520px}
   .sbox kbd{display:none}.fg{grid-template-columns:1fr}
 }
 @media(max-width:560px){.g4{grid-template-columns:1fr}.top .btn span{display:none}}
@@ -255,7 +255,7 @@ body.in #aiBtn{display:grid}
 .msg.u{background:var(--pri);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 .aic{display:flex;gap:6px;flex-wrap:nowrap;padding:0 14px 10px;overflow-x:auto}.aic .chip{flex:none}
 .aif{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
-.sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.2);z-index:25;max-height:380px;overflow:auto;display:none}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.2);z-index:25;max-height:470px;overflow:auto;display:none}
 .sug a{display:flex;gap:10px;align-items:center;padding:8px 12px;cursor:pointer}.sug a:hover,.sug a.on{background:var(--priSoft)}
 .paper.inv .two{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:12px}.paper .tt td:first-child{white-space:nowrap}
 @media(max-width:560px){.paper.inv .two{grid-template-columns:1fr}}
@@ -552,14 +552,11 @@ function pDash(){
 
 /* ---- POS ---- */
 const cats=()=>[...new Set(S.products.map(p=>p.category))].sort();
-function pPos(){return head('Kassa','Tez savdo: tovarni bosing yoki shtrix-kod / nomini yozib Enter bosing',`<span class="mut">F2 — qidiruv · F9 — to'lov</span>`)+
- `<div class="pos"><div class="left"><div style="position:relative;margin-bottom:10px"><input id="posQ" autofocus autocomplete="off" placeholder="Qidirish: nomi, SKU yoki shtrix-kod…" value="${esc(ui.pos.q)}" style="max-width:none"><div class="sug" id="posSug"></div></div>
-  <div class="row w" style="margin-bottom:10px" id="posCats"></div><div class="pgrid" id="pgrid"></div></div>
-  <div class="cart" id="cartBox"></div></div>`}
-function posInit(){posCats();posGrid();cartRender()}
-function posCats(){$('#posCats').innerHTML=`<button class="chip ${ui.pos.cat?'':'on'}" data-act="poscat" data-c="">Hammasi</button>`+cats().map(c=>`<button class="chip ${ui.pos.cat===c?'on':''}" data-act="poscat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
-function posGrid(){const q=ui.pos.q.toLowerCase();const L=S.products.filter(p=>(!ui.pos.cat||p.category===ui.pos.cat)&&(!q||(p.name+p.sku+p.barcode).toLowerCase().includes(q)));
-  $('#pgrid').innerHTML=L.length?L.map(p=>`<button class="pc ${p.stock<=0?'out':''}" data-act="addcart" data-id="${p.id}"><div class="row" style="gap:8px;align-items:flex-start">${thumb(p,38)}<div class="nm">${esc(p.name)}</div></div><div class="pr">${fmt(p.price)}</div><div class="st">Qoldiq: <b style="color:${p.stock<=p.min?'var(--bad)':'inherit'}">${p.stock}</b> ${p.unit}</div></button>`).join(''):'<div class="empty" style="grid-column:1/-1">Tovar topilmadi</div>'}
+function pPos(){return head('Kassa',"Tovar nomini yozing — rasmi bilan chiqadi; bosing yoki Enter bilan qo'shing (shtrix-kod ham bo'ladi)",`<span class="mut">F2 — qidiruv · F9 — to'lov</span>`)+
+ `<div class="pos"><div class="left"><div style="position:relative"><input id="posQ" autofocus autocomplete="off" placeholder="Tovar nomi, SKU yoki shtrix-kod…" value="${esc(ui.pos.q)}" style="max-width:none;padding:14px 16px;font-size:16px"><div class="sug" id="posSug"></div></div></div><div class="cart" id="cartBox"></div></div>`}
+function posInit(){cartRender()}
+function posCats(){}
+function posGrid(){}
 const lnet=i=>i.qty*i.price*(1-Math.min(100,i.disc||0)/100);
 const lprof=i=>lnet(i)-(i.cost||0)*i.qty;
 const pfx=v=>`${v>=0?'+':'−'}${fmt(Math.abs(v))}`;
@@ -571,7 +568,7 @@ function cartRender(){cart.items.forEach(i=>{const p=prodById(i.pid);if(p)i.cost
     <td class="c"><div class="qty" style="margin:auto"><button data-act="qty" data-i="${x}" data-d="-1">−</button><input data-in="qty" data-i="${x}" value="${i.qty}" inputmode="decimal"><button data-act="qty" data-i="${x}" data-d="1">+</button></div></td><td class="r">${fmt(i.price)}</td>
     ${sd?`<td class="c"><input data-in="idisc" data-i="${x}" value="${i.disc||''}" placeholder="0" inputmode="decimal" style="width:54px;padding:4px 6px;text-align:center"></td>`:''}
     <td class="r pf ${i.cost>0?(lprof(i)>=0?'ok':'bad'):'mut'}" style="font-weight:700;font-size:12px">${i.cost>0?pfx(lprof(i)):'tannarx yo\'q'}</td><td class="r b sumc">${i.disc>0?`<s>${fmt(i.qty*i.price)}</s><br>`:''}${fmt(lnet(i))}</td><td class="c"><button class="btn ic sm d" data-act="delitem" data-i="${x}">${ic('x')}</button></td></tr>`).join('')
-    :`<tr><td colspan="${sd?8:7}" class="empty">${ic('cart')}<div style="margin-top:6px">Chap tomondan tovarni tanlang — shu yerga qo'shiladi</div></td></tr>`;
+    :`<tr><td colspan="${sd?8:7}" class="empty">${ic('cart')}<div style="margin-top:6px">Yuqoridagi qidiruvdan tovar tanlang — shu yerga qo'shiladi</div></td></tr>`;
   const ln=(k,v)=>`<div class="ln"><b>${k}:</b><span>${v}</span></div>`;
   $('#cartBox').innerHTML=`<div class="row"><div style="flex:1"><div class="b" style="font-size:16px">HISOB-FAKTURA № ${no}</div><div class="mut" style="font-size:12px">${dt(new Date())}</div></div>
     <button class="btn sm ${sd||T.d?'p':''}" data-act="discmode" title="Skidka (chegirma) qo'yish">${ic('tag')}Skidka</button><button class="btn sm" data-act="hold" title="Savatni kutishga qo'yish">${ic('pause')}Kutish${S.holds.length?` (${S.holds.length})`:''}</button><button class="btn sm d" data-act="clearcart">${ic('trash')}</button></div>
@@ -617,7 +614,7 @@ function showReceipt(id){const s=S.sales.find(x=>x.id===id);if(!s)return;const c
 
 /* ---- Products ---- */
 function pProd(){return head('Mahsulotlar',`${S.products.length} xil tovar · ombor qiymati ${money(stockValue())}`,
- `<button class="btn" data-act="csvprod">${ic('download')}CSV</button><button class="btn" data-act="importprod">${ic('upload')}Import</button><button class="btn p" data-act="editprod" data-id="">${ic('plus')}Yangi tovar</button>`)+
+ `<button class="btn" data-act="demoel" title="Sinab ko'rish uchun">Namuna: 20 ta elektronika</button><button class="btn" data-act="csvprod">${ic('download')}CSV</button><button class="btn" data-act="importprod">${ic('upload')}Import</button><button class="btn p" data-act="editprod" data-id="">${ic('plus')}Yangi tovar</button>`)+
  `<div class="card"><div class="row w" style="margin-bottom:12px"><input id="prodQ" placeholder="Qidirish…" style="max-width:300px" value="${esc(ui.prod.q)}"><select id="prodCat" style="max-width:200px"><option value="">Barcha toifalar</option>${cats().map(c=>`<option ${ui.prod.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
  <button class="chip ${ui.prod.low?'on':''}" data-act="lowtoggle">${ic('alert')} Kam qolgan</button></div><div class="tw" id="prodTbl"></div></div>`}
 function prodList(){const q=ui.prod.q.toLowerCase();const L=S.products.filter(p=>(!ui.prod.cat||p.category===ui.prod.cat)&&(!ui.prod.low||p.stock<=p.min)&&(!q||(p.name+p.sku+p.barcode+p.category).toLowerCase().includes(q)));
@@ -732,9 +729,10 @@ function palRes(q){q=q.toLowerCase();const R=[];PAGES.filter(p=>!q||p[1].toLower
 
 /* ============ events ============ */
 const A={
+ demoel:async()=>{try{const r=await fetch('demo-electronics.json');if(!r.ok)throw new Error('HTTP '+r.status);const L=await r.json();let n=0;L.forEach(p=>{if(S.products.some(x=>x.sku===p.sku))return;S.settings.pcounter++;S.products.push({id:uid(),...p});n++});save();toast(n?n+" ta elektronika qo'shildi ✓":'Namuna allaqachon qo\'shilgan','ok');hideSug();render()}catch(e){toast("Namuna faylini yuklab bo'lmadi: "+(e.message||e),'bad')}},
  ai:aiOpen,aisend:()=>{const i=$('#aiIn');const v=i.value;i.value='';aiSay(v)},aichip:d=>{if(!$('#aiPanel').classList.contains('open'))aiOpen();aiSay(d.q)},
  tocart:()=>{const c=$('#cartBox');c&&c.scrollIntoView({behavior:'smooth',block:'start'})},
- sugadd:d=>{addCart(d.id);ui.pos.q='';const i=$('#posQ');i.value='';posSug();posGrid();i.focus()},
+ sugadd:d=>{addCart(d.id);ui.pos.q='';const i=$('#posQ');i.value='';hideSug();i.focus()},
  ombf:d=>{ui.omb.f=d.f;render()},rtrange:d=>{ui.rt.range=d.r;render()},rtby:d=>{ui.rt.by=d.b;render()},anrange:d=>{ui.an.days=+d.n;render()},
  ombin:d=>{const p=prodById(d.id);if(!p)return;pRows=[{pid:p.id,qty:1,cost:p.cost}];purchModal()},
  adjstock:d=>{const p=prodById(d.id);if(!p)return;modal('Qoldiqni tuzatish',`<p style="margin-bottom:10px"><b>${esc(p.name)}</b><br><span class="mut">Hozirgi qoldiq: ${p.stock} ${esc(p.unit)}</span></p><label class="f">Haqiqiy qoldiq (inventarizatsiya)</label><input id="adj_q" value="${p.stock}" inputmode="decimal" autofocus>`,`<button class="btn" data-act="close">Bekor qilish</button><button class="btn p" data-act="saveadj" data-id="${p.id}">Saqlash</button>`)},
@@ -802,7 +800,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='f_img'&&t.fil
   if(t.id==='prodCat'){ui.prod.cat=t.value;prodList()}else if(t.dataset.in==='cust'){cart.customerId=t.value;cartRender()}else if(t.dataset.in==='dtype'){cart.dtype=t.value;cart.touched=false;cartMini()}
   });
 document.addEventListener('click',e=>{if(!e.target.closest('#posSug')&&e.target.id!=='posQ'){const b=$('#posSug');if(b)b.style.display='none'}});
-document.addEventListener('focusin',e=>{if(e.target.id==='posQ'&&ui.pos.q)posSug()});
+document.addEventListener('focusin',e=>{if(e.target.id==='posQ'&&Date.now()>sugOff)posSug()});
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();palette();return}
   if(e.key==='Escape'){if($('#zoomRoot').firstChild){$('#zoomRoot').innerHTML='';return}closeModal();return}
@@ -810,7 +808,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='F9'&&page==='kassa'){e.preventDefault();checkout()}
   if(e.target.id==='posQ'){if(e.key==='ArrowDown'){e.preventDefault();sugMove(1);return}if(e.key==='ArrowUp'){e.preventDefault();sugMove(-1);return}
     if(e.key==='Escape'){const b=$('#posSug');if(b)b.style.display='none'}
-    if(e.key==='Enter'&&sugList.length){const q=e.target.value.trim().toLowerCase(),ex=S.products.find(p=>p.barcode===q||p.sku.toLowerCase()===q),p=ex||sugList[Math.max(0,sugIdx)];if(p){addCart(p.id);e.target.value='';ui.pos.q='';posGrid();posSug();$('#posQ').focus();return}}}
+    if(e.key==='Enter'&&sugList.length){const q=e.target.value.trim().toLowerCase(),ex=S.products.find(p=>p.barcode===q||p.sku.toLowerCase()===q),p=ex||sugList[Math.max(0,sugIdx)];if(p){addCart(p.id);e.target.value='';ui.pos.q='';hideSug();$('#posQ').focus();return}}}
   if(e.key==='Enter'&&e.target.id==='aiIn'){A.aisend();return}
   if(e.key==='Enter'&&e.target.id==='posQ'){const q=e.target.value.trim().toLowerCase();if(!q)return;const ex=S.products.find(p=>p.barcode===q||p.sku.toLowerCase()===q);const L=S.products.filter(p=>(p.name+p.sku+p.barcode).toLowerCase().includes(q));const p=ex||(L.length===1?L[0]:null);if(p){addCart(p.id);e.target.value='';ui.pos.q='';posGrid();$('#posQ').focus()}else toast(L.length?'Bir nechta tovar topildi — birini tanlang':'Tovar topilmadi','bad')}
   if(e.key==='Enter'&&e.target.id==='gatePin'){A.enter();return}
@@ -869,10 +867,15 @@ function supStrip(){const tot=sum(S.purchases,p=>p.total),paid=sum(S.purchases,p
   return `<div class="grid g3" style="margin-bottom:16px">${kcard('Jami xarid',money(tot),'',S.purchases.length+' ta kirim')}${kcard("To'langan",money(paid),'ok')}${kcard('Haqdorlik (qarz)',money(sum(S.suppliers,s=>Math.max(0,suppDebt(s.id)))),'bad')}</div>`}
 /* ---- Kassa qidiruvi: rasm bilan takliflar ---- */
 let sugIdx=-1,sugList=[];
-function posSug(){const box=$('#posSug');if(!box)return;const q=ui.pos.q.trim().toLowerCase();if(!q){box.style.display='none';sugList=[];return}
-  const sc=p=>{const n=p.name.toLowerCase();return n.startsWith(q)?0:n.includes(q)?1:(p.sku+p.barcode).toLowerCase().includes(q)?2:9};
-  sugList=S.products.map(p=>[sc(p),p]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]);sugIdx=sugList.length?0:-1;
-  box.innerHTML=sugList.length?sugList.map((p,i)=>`<a class="${i===0?'on':''}" data-act="sugadd" data-id="${p.id}">${thumb(p,44,true)}<div style="min-width:0;flex:1"><b style="display:block">${esc(p.name)}</b><small class="mut">${fmt(p.price)} so'm · qoldiq ${p.stock} ${esc(p.unit)}</small></div><span class="tag in">+ qo'shish</span></a>`).join(''):'<div class="empty" style="padding:14px">Tovar topilmadi</div>';box.style.display='block'}
+let sugOff=0;
+function hideSug(){sugOff=Date.now()+350;const b=$('#posSug');if(b)b.style.display='none'}
+function posSug(){const box=$('#posSug');if(!box)return;const q=ui.pos.q.trim().toLowerCase();
+  if(!q)sugList=[...S.products].sort((a,b)=>a.name.localeCompare(b.name)).slice(0,8);
+  else{const sc=p=>{const n=p.name.toLowerCase();return n.startsWith(q)?0:n.split(/\s+/).some(w=>w.startsWith(q))?1:n.includes(q)?2:(p.sku+p.barcode+p.category).toLowerCase().includes(q)?3:9};
+    sugList=S.products.map(p=>[sc(p),p]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name)).slice(0,10).map(x=>x[1])}
+  sugIdx=sugList.length?0:-1;
+  box.innerHTML=sugList.length?(q?'':'<div class="mut" style="padding:8px 14px 2px;font-size:12px">Tovarlar (nomini yozsangiz qidiradi)</div>')+sugList.map((p,i)=>`<a class="${i===0?'on':''}" data-act="sugadd" data-id="${p.id}">${thumb(p,52,true)}<div style="min-width:0;flex:1"><b style="display:block">${esc(p.name)}</b><small class="mut">${fmt(p.price)} so'm · qoldiq ${p.stock} ${esc(p.unit)} · ${esc(p.category)}</small></div><span class="tag in">+ qo'shish</span></a>`).join(''):(S.products.length?'<div class="empty" style="padding:16px">Tovar topilmadi</div>':'<div class="empty" style="padding:18px">Hali tovar yo\'q.<br><button class="btn p sm" style="margin-top:10px" data-act="demoel">Namuna: 20 ta elektronika qo\'shish</button></div>');
+  box.style.display='block'}
 function sugMove(d){if(!sugList.length)return;sugIdx=(sugIdx+d+sugList.length)%sugList.length;$$('#posSug a').forEach((a,i)=>a.classList.toggle('on',i===sugIdx))}
 function fabUpdate(){const f=$('#cartFab');if(!f)return;const n=cart.items.length;f.classList.toggle('show',page==='kassa'&&n>0);if(n){const T=cartTotals();f.innerHTML=`${ic('cart')}<b>${n}</b> · ${fmt(T.total)} so'm ↓`}}
 /* ---- AI yordamchi ---- */
