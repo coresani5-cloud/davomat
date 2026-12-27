@@ -658,7 +658,7 @@ function showReceipt(id){const s=S.sales.find(x=>x.id===id);if(!s)return;const c
 
 /* ---- Products ---- */
 function pProd(){return head('Mahsulotlar',`${S.products.length} xil tovar · ombor qiymati ${money(stockValue())}`,
- `<button class="btn" data-act="demoel" title="Sinab ko'rish uchun">Namuna: 20 ta elektronika</button><button class="btn" data-act="csvprod">${ic('download')}CSV</button><button class="btn" data-act="importprod">${ic('upload')}Import</button><button class="btn p" data-act="editprod" data-id="">${ic('plus')}Yangi tovar</button>`)+
+ `<button class="btn" data-act="demoel" title="Sinab ko'rish uchun">Namuna: 20 ta elektronika</button><button class="btn" data-act="xdl" data-s="prod">${ic('download')}Yuklab olish</button><button class="btn" data-act="importprod">${ic('upload')}Import</button><button class="btn p" data-act="editprod" data-id="">${ic('plus')}Yangi tovar</button>`)+
  `<div class="card"><div class="row w" style="margin-bottom:12px"><input id="prodQ" placeholder="Qidirish…" style="max-width:300px" value="${esc(ui.prod.q)}"><select id="prodCat" style="max-width:200px"><option value="">Barcha toifalar</option>${cats().map(c=>`<option ${ui.prod.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
  <button class="chip ${ui.prod.low?'on':''}" data-act="lowtoggle">${ic('alert')} Kam qolgan</button></div><div class="tw" id="prodTbl"></div></div>`}
 function prodList(){const q=ui.prod.q.toLowerCase();const L=S.products.filter(p=>(!ui.prod.cat||p.category===ui.prod.cat)&&(!ui.prod.low||p.stock<=p.min)&&(!q||(p.name+p.sku+p.barcode+p.category).toLowerCase().includes(q)));
@@ -679,7 +679,7 @@ function saveProd(id){const name=val('f_name').trim();if(!name){toast('Nomini ki
 /* ---- Sales history ---- */
 const inRange=(d,r)=>{const t=new Date(d),n=new Date();if(r==='all')return true;if(r==='today')return ymd(t)===ymd(n);if(r==='week')return n-t<7*864e5;if(r==='month')return mkey(t)===mkey(n);if(r==='year')return t.getFullYear()===n.getFullYear();return true};
 const rangeSeg=(act,cur)=>`<div class="seg">${[['today','Bugun'],['week','Hafta'],['month','Oy'],['year','Yil'],['all','Hammasi']].map(([k,t])=>`<button class="${cur===k?'on':''}" data-act="${act}" data-r="${k}">${t}</button>`).join('')}</div>`;
-function pSales(){return head('Savdolar tarixi','Barcha cheklar, qaytarishlar va nasiyalar',`<button class="btn" data-act="csvsales">${ic('download')}CSV</button>`)+
+function pSales(){return head('Savdolar tarixi','Barcha cheklar, qaytarishlar va nasiyalar',`<button class="btn" data-act="xdl" data-s="sales">${ic('download')}Yuklab olish</button>`)+
  `<div class="card"><div class="row w" style="margin-bottom:12px"><input id="salesQ" placeholder="Chek raqami yoki mijoz…" style="max-width:300px" value="${esc(ui.sales.q)}"><div id="salesSeg">${rangeSeg('salesrange',ui.sales.range)}</div></div><div class="tw" id="salesTbl"></div></div>`}
 function salesFiltered(){const q=ui.sales.q.toLowerCase();const m=s=>!q||String(s.no).includes(q)||(custById(s.customerId)?.name||'oddiy').toLowerCase().includes(q);
   const sold=S.sales.filter(s=>!s.status&&inRange(s.date,ui.sales.range)&&m(s)).sort((a,b)=>new Date(b.date)-new Date(a.date));
@@ -742,7 +742,7 @@ function pRep(){const r=ui.rep.range;const L=live().filter(s=>inRange(s.date,r))
  const byP={};L.forEach(s=>s.items.forEach(i=>{const o=byP[i.pid]||(byP[i.pid]={name:i.name,q:0,rev:0,pr:0});o.q+=i.qty;o.rev+=i.qty*i.price;o.pr+=i.qty*(i.price-i.cost)}));
  const top=Object.values(byP).sort((a,b)=>b.rev-a.rev).slice(0,10);const byC={};L.forEach(s=>s.items.forEach(i=>{const c=prodById(i.pid)?.category||'Boshqa';byC[c]=(byC[c]||0)+i.qty*i.price}));const cs=Object.entries(byC).sort((a,b)=>b[1]-a[1]);const cm=cs[0]?cs[0][1]:1;
  const kc=(t,v,c='')=>`<div class="card"><small class="mut">${t}</small><div style="font-size:21px;font-weight:800;margin-top:4px" class="${c}">${money(v)}</div></div>`;
- return head('Hisobotlar','Foyda va zarar, eng ko\'p sotilgan tovarlar',`${rangeSeg('reprange',r)}<button class="btn" data-act="csvrep">${ic('download')}CSV</button>`)+
+ return head('Hisobotlar','Foyda va zarar, eng ko\'p sotilgan tovarlar',`${rangeSeg('reprange',r)}<button class="btn" data-act="xdl" data-s="rep">${ic('download')}Yuklab olish</button>`)+
  `<div class="grid g4" style="margin-bottom:16px">${kc('Tushum',rev)}${kc('Tannarx',cost)}${kc('Yalpi foyda',gp,'ok')}${kc('Sof foyda (xarajatsiz)',gp-ex,gp-ex>=0?'ok':'bad')}</div>
  <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)"><div class="card"><h3>Eng ko'p sotilgan tovarlar</h3><div class="tw">${top.length?`<table><thead><tr><th>#</th><th>Tovar</th><th class="n">Soni</th><th class="n">Tushum</th><th class="n">Foyda</th></tr></thead><tbody>${top.map((t,i)=>`<tr><td class="mut">${i+1}</td><td class="b">${esc(t.name)}</td><td class="n">${fmt(t.q)}</td><td class="n">${fmt(t.rev)}</td><td class="n ok">${fmt(t.pr)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Ma\'lumot yo\'q</div>'}</div></div>
  <div class="card"><h3>Toifalar bo'yicha</h3><div class="bl">${cs.map(([n,v])=>`<div><div class="row" style="justify-content:space-between;margin-bottom:5px"><span>${esc(n)}</span><b>${fmtK(v)}</b></div><div class="bg"><i style="width:${v/cm*100}%"></i></div></div>`).join('')||'<div class="empty">Ma\'lumot yo\'q</div>'}</div></div></div>`}
@@ -761,8 +761,23 @@ let s_;function pSet(){const s=S.settings;return head('Sozlamalar','Do\'kon ma\'
  <div class="btn" style="cursor:default">Email: <b>coresani5@gmail.com</b></div><button class="btn sm" data-act="copymail">${ic('copy')}Emailni nusxalash</button></div></div>`}
 
 /* ---- export helpers ---- */
-async function exportFile(name,text,mime='text/plain'){try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename:name,data:new Blob(['\ufeff'+text],{type:mime+';charset=utf-8'})});return}}catch(e){}
-  modal(esc(name),`<p class="mut" style="margin-bottom:8px">Matnni nusxalab, Excel yoki fayl sifatida saqlang.</p><textarea id="exp_t" rows="12" style="font-family:monospace;font-size:12px">${esc(text)}</textarea>`,`<button class="btn p" data-act="copyel" data-t="exp_t">${ic('copy')}Nusxa olish</button>`,'lg')}
+async function exportFile(name,text,mime='text/plain'){await saveBlob(name,new Blob([text],{type:mime+';charset=utf-8'}));toast('Yuklab olindi ✓','ok')}
+function xdlData(src){
+  if(src==='prod')return{name:'mahsulotlar',title:'Mahsulotlar',head:['Nomi','SKU','Shtrix-kod','Toifa','Birlik','Tannarx','Narx','Qoldiq'],rows:S.products.map(p=>[p.name,p.sku,p.barcode,p.category,p.unit,p.cost,p.price,p.stock])};
+  if(src==='sales')return{name:'savdolar',title:'Savdolar tarixi',head:['№','Sana','Mijoz','Summa',"To'landi",'Foyda','Holat'],rows:salesFiltered().map(s=>[s.no,dt(s.date),custById(s.customerId)?.name||'Oddiy',s.total,s.paid,saleProfit(s),s.returned?'Qaytarilgan':'OK'])};
+  const L=live().filter(s=>inRange(s.date,ui.rep.range));return{name:'hisobot',title:'Hisobot',head:['Sana','Tovar','Soni','Narx','Tannarx'],rows:L.flatMap(s=>s.items.map(i=>[dt(s.date),i.name,i.qty,i.price,i.cost]))}}
+function xdlMenu(src){modal('Yuklab olish',`<p class="mut" style="margin-bottom:12px">Qaysi shaklda yuklab olinsin?</p><div class="row w" style="gap:10px"><button class="btn p" data-act="xdf" data-s="${src}" data-f="xls">Excel</button><button class="btn" data-act="xdf" data-s="${src}" data-f="pdf">PDF</button><button class="btn" data-act="xdf" data-s="${src}" data-f="img">Rasm</button></div>`,'','sm')}
+function xdlCanvas(D){const t=x=>trStr(String(x)),W=1500,PAD=40,rh=44,n=D.rows.length,cols=D.head.length;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=Math.min(16000,150+(n+1)*rh+40);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,cv.height);
+  c.fillStyle='#0f1b4d';c.font='bold 34px Inter,Arial,sans-serif';c.textBaseline='middle';c.fillText(t(D.title)+' — '+t(S.settings.company||'SarHisob'),PAD,50);c.fillStyle='#6b7280';c.font='20px Inter,Arial,sans-serif';c.fillText(new Date().toLocaleString('ru-RU').slice(0,16),PAD,92);
+  const cw=(W-2*PAD)/cols;let y=130;
+  const row=(r,hd)=>{if(hd){c.fillStyle='#eef0ff';c.fillRect(PAD,y,W-2*PAD,rh)}c.strokeStyle='#d6d9e6';c.strokeRect(PAD,y,W-2*PAD,rh);c.fillStyle='#111827';c.font=(hd?'bold ':'')+'20px Inter,Arial,sans-serif';
+    r.forEach((v,i)=>{let tx=typeof v==='number'?fmt(v):t(v??'');const mx=cw-16;while(tx.length>1&&c.measureText(tx).width>mx)tx=tx.slice(0,-2)+'…';c.fillText(tx,PAD+i*cw+8,y+rh/2)});y+=rh};
+  row(D.head.map(t),true);D.rows.slice(0,Math.floor((cv.height-y-20)/rh)).forEach(r=>row(r));return cv}
+async function xdlRun(src,f){closeModal();const D=xdlData(src);const d=new Date().toISOString().slice(0,10),name=D.name+'-'+d;
+  try{if(f==='xls'){const tb=`<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr>${D.head.map(h=>`<th>${esc(trStr(h))}</th>`).join('')}</tr>${D.rows.map(r=>`<tr>${r.map(v=>`<td>${typeof v==='number'?v:esc(trStr(String(v??'')))}</td>`).join('')}</tr>`).join('')}</table></body></html>`;await saveBlob(name+'.xls',new Blob(['\ufeff'+tb],{type:'application/vnd.ms-excel'}))}
+    else{const cv=xdlCanvas(D);if(f==='img')await saveBlob(name+'.png',await new Promise(r=>cv.toBlob(r,'image/png')));else{const j=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));const u8=new Uint8Array(await j.arrayBuffer());await saveBlob(name+'.pdf',pdfFromJpeg(u8,cv.width,cv.height))}}
+    toast('Yuklab olindi ✓','ok')}catch(e){toast('Yuklab bo\'lmadi: '+(e.message||e),'bad')}}
 const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 const toCsv=(h,rows)=>[h,...rows].map(r=>r.map(csvCell).join(';')).join('\n');
 function copyText(t){return navigator.clipboard?.writeText(t).then(()=>true).catch(()=>false)||Promise.resolve(false)}
@@ -823,9 +838,7 @@ copymail:async()=>{toast(await copyText('coresani5@gmail.com')?'Email nusxalandi
  delprod:d=>ask(`«${esc(prodById(d.id).name)}» o'chirilsinmi?`,()=>{S.products=S.products.filter(p=>p.id!==d.id);save();render()}),
  importprod:()=>modal('Tovarlarni import qilish',`<p class="mut" style="margin-bottom:8px">Har qatorga bitta tovar: <b>nomi; narx; tannarx; soni; toifa</b> (Excel dan nusxalab qo'ying — tab yoki ; bilan ajratilgan)</p><textarea id="imp_t" rows="9" placeholder="Non;3000;2000;50;Oziq-ovqat" autofocus></textarea>`,`<button class="btn" data-act="close">Bekor qilish</button><button class="btn p" data-act="doimport">Import</button>`),
  doimport:()=>{let n=0;val('imp_t').split('\n').forEach(l=>{const c=l.split(/[;\t]/).map(x=>x.trim());if(!c[0])return;S.settings.pcounter++;S.products.push({id:uid(),name:c[0],sku:'SH-'+(S.settings.pcounter+1000),barcode:'',category:c[4]||'Boshqa',unit:'dona',price:+c[1]||0,cost:+c[2]||0,stock:+c[3]||0,min:10});n++});save();closeModal();toast(n+' ta tovar qo\'shildi','ok');render()},
- csvprod:()=>exportFile('mahsulotlar.csv',toCsv(['Nomi','SKU','Shtrix-kod','Toifa','Birlik','Tannarx','Narx','Qoldiq'],S.products.map(p=>[p.name,p.sku,p.barcode,p.category,p.unit,p.cost,p.price,p.stock])),'text/csv'),
- csvsales:()=>exportFile('savdolar.csv',toCsv(['№','Sana','Mijoz','Summa','To\'landi','Foyda','Holat'],salesFiltered().map(s=>[s.no,dt(s.date),custById(s.customerId)?.name||'Oddiy',s.total,s.paid,saleProfit(s),s.returned?'Qaytarilgan':'OK'])),'text/csv'),
- csvrep:()=>{const L=live().filter(s=>inRange(s.date,ui.rep.range));exportFile('hisobot.csv',toCsv(['Sana','Tovar','Soni','Narx','Tannarx'],L.flatMap(s=>s.items.map(i=>[dt(s.date),i.name,i.qty,i.price,i.cost]))),'text/csv')},
+ xdl:d=>xdlMenu(d.s),xdf:d=>xdlRun(d.s,d.f),
  salesrange:d=>{ui.sales.range=d.r;salesList()},reprange:d=>{ui.rep.range=d.r;render()},
  newpurch:newPurch,purow_add:()=>{pRows.push({pid:S.products[0]?.id,qty:1,cost:S.products[0]?.cost||0});purchModal()},purow_del:d=>{pRows.splice(+d.i,1);if(!pRows.length)pRows.push({pid:S.products[0]?.id,qty:1,cost:0});purchModal()},savepurch:savePurch,
  delpurch:d=>ask('Xarid yozuvi o\'chirilsinmi? (ombor qoldig\'i o\'zgarmaydi)',()=>{S.purchases=S.purchases.filter(p=>p.id!==d.id);save();render()}),
@@ -1454,7 +1467,10 @@ Valyuta | Валюта | Currency
 Dollar ($) | Доллар ($) | Dollar ($)
 💲 Dollar | 💲 Доллар | 💲 Dollar
 Kassadagi dollar: | Долларов в кассе: | Dollars in register:
-Hisob dollarda: | Расчёт в долларах: | Billed in dollars:`;
+Hisob dollarda: | Расчёт в долларах: | Billed in dollars:
+Qaysi shaklda yuklab olinsin? | В каком виде скачать? | Which format to download?
+Yuklab olindi ✓ | Скачано ✓ | Downloaded ✓
+Yuklab olish | Скачать | Download`;
 const DM={ru:{},en:{}};let KEYS=[];
 DICT_SRC.split('\n').forEach(l=>{const p=l.split(' | ');if(p.length<3)return;const k=p[0].trim();if(!k)return;DM.ru[k]=p[1].trim();DM.en[k]=p[2].trim();KEYS.push(k)});
 KEYS=[...new Set(KEYS)].sort((a,b)=>b.length-a.length);
