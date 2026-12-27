@@ -200,7 +200,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .modal header{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);font-weight:800;font-size:16px}
 .modal header .sp{flex:1}
 .modal .bd{padding:18px 20px;overflow:auto}
-.modal footer{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.dlpop{display:none;position:absolute;bottom:calc(100% + 8px);left:0;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:5}.dlpop.open{display:flex}
+.modal footer{flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
 .inv{font-family:Arial,Helvetica,sans-serif;font-size:13px;background:#fff;color:#111;border:1px solid #d9dbe6;border-radius:6px;padding:22px 24px;position:relative}
 .inv .lg{text-align:center}.inv .lg img{height:66px;width:auto}
 .inv h2{text-align:center;font-size:17px;margin:8px 0 2px;letter-spacing:.3px}
@@ -281,7 +282,8 @@ body.in #aiBtn{display:grid}
   #cartFab.show{display:flex;position:fixed;left:12px;right:76px;bottom:80px;z-index:58;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:14px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 10px 26px rgba(22,163,74,.4)}
   .toasts{bottom:150px}#pu_rows .row{flex-wrap:wrap}
 }
-@media print{body *{visibility:hidden}.inv,.inv *{visibility:visible}.inv{position:fixed;left:0;top:0;width:100%;border:0;border-radius:0}}
+@page{size:A4;margin:0}
+@media print{body *{visibility:hidden}.inv,.inv *{visibility:visible}.inv{position:fixed;left:0;top:0;width:100%;border:0;border-radius:0;padding:14mm;box-sizing:border-box}}
 </style>
 </head>
 <body>
@@ -587,7 +589,7 @@ function cartRender(){cart.items.forEach(i=>{const p=prodById(i.pid);if(p)i.cost
    <tr class="ft2"><td colspan="${cols-2}" class="r lab">To'lov uchun:</td><td colspan="2" class="r val"><span id="tTot"></span><div id="tUsd" style="font-size:11px;font-weight:400;color:#777"></div></td></tr></tfoot>`;
   $('#cartBox').innerHTML=`<div class="row"><div style="flex:1"><div class="b" style="font-size:16px">HISOB-FAKTURA № ${no2} ${cart.draftId?'<span class="tag in" style="margin-left:6px;vertical-align:middle">Saqlangan chek</span>':''}</div><div class="mut" style="font-size:12px">${dt(new Date())}</div></div>
     <button class="btn sm ${sd||T.d?'p':''}" data-act="discmode" title="Skidka (chegirma) qo'yish">${ic('tag')}Skidka</button><button class="btn sm d" data-act="clearcart" title="Tozalash">${ic('trash')}</button></div>
-  <div class="paper inv"><div class="cgrid"><div><select data-in="cust"><option value="">Oddiy xaridor</option>${cs}</select></div>${ln('Tel',esc(c?c.phone:''))}${ln('Manzil',esc(c?c.address:''))}</div>
+  <div class="paper inv"><div class="cgrid"><div><select data-in="cust"><option value="">Oddiy xaridor</option>${cs}</select><button class="btn sm" data-act="quickcust" style="margin-top:6px">${ic('plus')}Xaridor qo'shish</button></div>${ln('Tel',esc(c?c.phone:''))}${ln('Manzil',esc(c?c.address:''))}</div>
     ${sd?`<div class="row" style="margin-top:10px"><b style="white-space:nowrap">Umumiy skidka:</b><input data-in="disc" placeholder="0" value="${cart.discount||''}" inputmode="decimal"><select data-in="dtype" style="width:84px"><option value="sum" ${cart.dtype==='sum'?'selected':''}>so'm</option><option value="pct" ${cart.dtype==='pct'?'selected':''}>%</option></select></div>`:''}
     <div class="itw"><table><thead><tr><th style="width:36px">№</th><th>Nomi</th><th style="width:130px">Soni</th><th>Narx</th>${sd?'<th>Skidka %</th>':''}<th>Foyda</th><th>Summa</th><th style="width:40px"></th></tr></thead><tbody>${rows}</tbody>${tfoot}</table></div></div>
   <div class="card" style="padding:14px"><div class="pm" style="margin-top:0">${[['naqd','Naqd'],['karta','Karta'],['otkazma',"O'tkazma"]].map(([k,t])=>`<button class="${cart.method===k?'on':''}" data-act="pm" data-m="${k}">${t}</button>`).join('')}</div>
@@ -632,7 +634,7 @@ function showReceipt(id){const s=S.sales.find(x=>x.id===id);if(!s)return;const c
   <div>${s.total>s.paid?`<table class="tt"><tr class="dis"><td>Qarz:</td><td>${fmt(s.total-s.paid)} so'm</td></tr></table>`:''}</div></div>
   <table><thead>${head}</thead><tbody>${rowsHtml}${foot}</tbody></table>
   <div class="sg"><div>Topshirdim: <span></span></div><div>Qabul qildim: <span></span></div></div><div class="ft">${esc(st.footer)}</div></div>`,
-  `${s.status==='saved'?`<button class="btn d" data-act="draftdel" data-id="${s.id}">${ic('trash')}O'chirish</button><button class="btn" data-act="draftopen" data-id="${s.id}">${ic('edit')}Savatga ochish</button><button class="btn g" data-act="draftsell" data-id="${s.id}">${ic('check')}Sotish</button>`:!s.returned?`<button class="btn d" data-act="returnsale" data-id="${s.id}">${ic('undo')}Qaytarish</button>`:''}<button class="btn" data-act="copy" data-t="rcp" data-id="${s.id}">${ic('copy')}Nusxa</button><button class="btn p" data-act="print">${ic('printer')}Chop etish</button>`,'lg')}
+  `${dlBlock(s.id)}${s.status==='saved'?`<button class="btn d" data-act="draftdel" data-id="${s.id}">${ic('trash')}O'chirish</button><button class="btn" data-act="draftopen" data-id="${s.id}">${ic('edit')}Savatga ochish</button><button class="btn g" data-act="draftsell" data-id="${s.id}">${ic('check')}Sotish</button>`:!s.returned?`<button class="btn d" data-act="returnsale" data-id="${s.id}">${ic('undo')}Qaytarish</button>`:''}<button class="btn" data-act="copy" data-t="rcp" data-id="${s.id}">${ic('copy')}Nusxa</button><button class="btn p" data-act="print">${ic('printer')}Chop etish</button>`,'lg')}
 
 /* ---- Products ---- */
 function pProd(){return head('Mahsulotlar',`${S.products.length} xil tovar · ombor qiymati ${money(stockValue())}`,
@@ -731,6 +733,7 @@ let s_;function pSet(){const s=S.settings;return head('Sozlamalar','Do\'kon ma\'
  <div class="row w"><button class="btn" data-act="backup">${ic('download')}Zaxira nusxa</button><button class="btn" data-act="restore">${ic('upload')}Tiklash</button><button class="btn" data-act="autorestore">Avto-zaxiradan tiklash</button></div><p class="mut" style="margin-top:10px;font-size:12px">Har kuni avtomatik zaxira nusxa olinadi (oxirgi 2 kun). Saqlash: ${IDB.db?'IndexedDB (katta hajm)':'localStorage'}.</p>
  <div style="border-top:1px solid var(--line);margin:16px 0"></div><div class="b" style="margin-bottom:6px">Demo ma'lumotlar</div><p class="mut" style="margin-bottom:10px">${s.demo?'Hozir namunaviy ma\'lumotlar bilan ishlayapsiz.':'Sizning ma\'lumotlaringiz.'}</p>
  <div class="row w"><button class="btn d" data-act="wipe">${ic('trash')}Hammasini tozalash (yangi boshlash)</button><button class="btn" data-act="reseed">Demo qaytarish</button></div></div></div>
+ ${langCard()}
  <div class="card" style="margin-top:16px"><h3>${ic('cog')}Kirish kodi (PIN)</h3><p class="mut" style="margin-bottom:10px">${s.pin?"Kirish kodi qo'yilgan: ilova ochilganda shu kod so'raladi.":"Kod qo'ymasangiz, ilova «Kirish» tugmasi bilan ochiladi. Kod 4–6 ta raqam, faqat shu qurilmada saqlanadi."}</p><div class="row w">${s.pin?'<input id="pin_old" type="password" inputmode="numeric" maxlength="6" placeholder="Joriy kod" style="max-width:140px">':''}<input id="pin_new" type="password" inputmode="numeric" maxlength="6" placeholder="Yangi kod (4–6 raqam)" style="max-width:210px"><button class="btn p" data-act="pinsave">Saqlash</button>${s.pin?'<button class="btn d" data-act="pinremove">Olib tashlash</button>':''}</div></div>
  <div class="card" style="margin-top:16px"><h3>${ic('cloud')}Server (bulut)</h3>${connected()?`<p style="margin-bottom:10px">Ulangan: <b>${esc((s_=S.sync.shop||{}).name||'')}</b>${s_.parent?` · filial (${esc(s_.parent)})`:''}<br><span class="mut" style="font-size:12px">Oxirgi sinxron: ${syncSt.last?new Date(syncSt.last).toLocaleTimeString():'—'} · holat: ${({ok:'yaxshi',busy:'jarayonda',err:'xato: '+esc(syncSt.err),bad:'kod yaroqsiz',off:'oflayn'})[syncSt.state]||''}</span></p><div class="row w"><button class="btn p" data-act="syncnow">${ic('cloud')}Hozir sinxronlash</button><button class="btn d" data-act="disconnect">Uzish</button></div>`:`<p class="mut" style="margin-bottom:10px">Hozir ma'lumot faqat shu qurilmada. Sizga berilgan kodni kiriting — savdolar avtomatik serverga yuboriladi.</p><div class="row w"><input id="set_code" placeholder="Ulanish kodi yoki havola" style="max-width:340px"><button class="btn p" data-act="connset">Ulash</button></div>`}</div>
  <div class="card" style="margin-top:16px"><h3>${ic('help')}Yordam</h3><p class="mut" style="margin-bottom:12px">Savol, xatolik yoki taklif bo'lsa bog'laning:</p>
@@ -755,10 +758,14 @@ function palRes(q){q=q.toLowerCase();const R=[];PAGES.filter(p=>!q||p[1].toLower
 const A={
  demoel:async()=>{try{const r=await fetch('demo-electronics.json');if(!r.ok)throw new Error('HTTP '+r.status);const L=await r.json();let n=0;L.forEach(p=>{if(S.products.some(x=>x.sku===p.sku))return;S.settings.pcounter++;S.products.push({id:uid(),...p});n++});save();toast(n?n+" ta elektronika qo'shildi ✓":'Namuna allaqachon qo\'shilgan','ok');hideSug();render()}catch(e){toast("Namuna faylini yuklab bo'lmadi: "+(e.message||e),'bad')}},
  savedraft:saveDraft,
+ setlang:d=>{S.settings.lang=d.l;save();applyLang(d.l);render();aiMsgs=[];toast('✓','ok')},
+ quickcust:quickCust,saveqc:saveQuickCust,
+ dlmenu:()=>{const p=$('#dlpop');if(p)p.classList.toggle('open')},dlpdf:d=>dlReceipt(d.id,'pdf'),dlimg:d=>dlReceipt(d.id,'img'),
+ aitopic:d=>{const e=KB.find(x=>x.id===d.id);if(!e)return;aiMsgs.push({r:'u',t:esc(L3(e.t))});aiBot(aiTopic(d.id));aiRender()},
  draftopen:d=>{if(loadDraft(d.id)){closeModal();go('kassa')}},
  draftsell:d=>{if(loadDraft(d.id)){closeModal();go('kassa');checkout()}},
  draftdel:d=>ask("Saqlangan chek o'chirilsinmi?",()=>{const x=S.sales.find(q=>q.id===d.id);if(x){x.status='void';if(S.sync)S.sync.touch.push(x.id);save();closeModal();render()}}),
- ai:aiOpen,aisend:()=>{const i=$('#aiIn');const v=i.value;i.value='';aiSay(v)},aichip:d=>{if(!$('#aiPanel').classList.contains('open'))aiOpen();aiSay(d.q)},
+ ai:aiOpen,aisend:()=>{const i=$('#aiIn');const v=i.value;i.value='';aiSay(v)},aichip:d=>{if(!$('#aiPanel').classList.contains('open'))aiOpen();aiSay(d.q,trStr(d.q))},
  tocart:()=>{const c=$('#cartBox');c&&c.scrollIntoView({behavior:'smooth',block:'start'})},
  sugadd:d=>{addCart(d.id);ui.pos.q='';const i=$('#posQ');i.value='';hideSug();i.focus()},
  ombf:d=>{ui.omb.f=d.f;render()},rtrange:d=>{ui.rt.range=d.r;render()},rtby:d=>{ui.rt.by=d.b;render()},anrange:d=>{ui.an.days=+d.n;render()},
@@ -789,7 +796,7 @@ copymail:async()=>{toast(await copyText('coresani5@gmail.com')?'Email nusxalandi
  hold:()=>{if(cart.items.length){S.holds.push({...cart,items:cart.items.map(i=>({...i})),t:new Date().toISOString()});save();A.clearcart();toast("Savat kutishga qo'yildi")}else if(S.holds.length){modal('Kutayotgan savatlar',S.holds.map((h,i)=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>${h.items.length} ta tovar</b> · ${fmt(sum(h.items,x=>x.qty*x.price))} so'm<div class="mut" style="font-size:12px">${ago(h.t)}</div></div><button class="btn sm p" data-act="unhold" data-i="${i}">Ochish</button><button class="btn sm ic d" data-act="delhold" data-i="${i}">${ic('x')}</button></div>`).join(''))}else toast("Kutayotgan savat yo'q")},
  unhold:d=>{cart={...S.holds[+d.i]};S.holds.splice(+d.i,1);save();closeModal();cartRender()},delhold:d=>{S.holds.splice(+d.i,1);save();closeModal();cartRender()},
  receipt:d=>showReceipt(d.id),returnsale:d=>returnSale(d.id),print:()=>{try{window.print()}catch(e){}toast("Chop etish ochilmasa, «Nusxa» tugmasidan foydalaning")},
- copy:async d=>{const s=S.sales.find(x=>x.id===d.id);toast(await copyText(receiptText(s))?'Chek nusxalandi ✓':'Nusxalab bo\'lmadi','')},
+ copy:async d=>{const s=S.sales.find(x=>x.id===d.id);toast(await copyText(trStr(receiptText(s)))?'Chek nusxalandi ✓':'Nusxalab bo\'lmadi','')},
  copyel:async d=>{const e=$('#'+d.t);e.select();toast(await copyText(e.value)?'Nusxalandi ✓':'Matnni qo\'lda belgilab nusxalang','')},
  lowtoggle:()=>{ui.prod.low=!ui.prod.low;render()},editprod:d=>editProd(d.id),saveprod:d=>saveProd(d.id),
  delprod:d=>ask(`«${esc(prodById(d.id).name)}» o'chirilsinmi?`,()=>{S.products=S.products.filter(p=>p.id!==d.id);save();render()}),
@@ -907,55 +914,583 @@ function posSug(){const box=$('#posSug');if(!box)return;const q=ui.pos.q.trim().
   box.style.display='block'}
 function sugMove(d){if(!sugList.length)return;sugIdx=(sugIdx+d+sugList.length)%sugList.length;$$('#posSug a').forEach((a,i)=>a.classList.toggle('on',i===sugIdx))}
 function fabUpdate(){const f=$('#cartFab');if(!f)return;const n=cart.items.length;f.classList.toggle('show',page==='kassa'&&n>0);if(n){const T=cartTotals();f.innerHTML=`${ic('cart')}<b>${n}</b> · ${fmt(T.total)} so'm ↓`}}
-/* ---- AI yordamchi ---- */
-const nzq=s=>String(s).toLowerCase().replace(/[ʻʼ’‘`´']/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
-const CONTACT=`<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px"><a href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">Telegram: @kh_sardorbekk</a><a href="mailto:coresani5@gmail.com" style="color:var(--pri);font-weight:700">Email: coresani5@gmail.com</a></div>`;
+/* ---- AI yordamchi (tushunish: shakl, imlo xatosi, rus/ingliz/kirill) ---- */
+const CY2L={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'x',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'i',ь:'',э:'e',ю:'yu',я:'ya',қ:'q',ғ:'g',ҳ:'h',ў:'o'};
+function nlNorm(s){s=String(s).toLowerCase().replace(/[а-яёқғҳў]/g,c=>CY2L[c]??c);return s.replace(/[ʻʼ’‘`´']/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim()}
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 2;const d=[];for(let i=0;i<=m;i++){d[i]=[i];}for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function tokMatch(t,k){if(k[0]==='=')return t===k.slice(1);if(t.startsWith(k))return true;if(k.length>=5&&t.length>=4){const p=t.slice(0,Math.min(t.length,k.length+1));return lev(p,k)<=1}return false}
+const hitStem=(toks,stem)=>stem.split(' ').every(w=>toks.some(t=>tokMatch(t,w)));
+const stemW=st=>1+st.split(' ').length;
 const KB=[
- [['qanday sot','sotish','savdo qil','kassada','chek chiqar','sotaman'],"<b>Sotish:</b><br>1) «Kassa (Savdo)» bo'limini oching.<br>2) Tovarni chap tomondan bosing yoki qidiruvga nomini yozing (shtrix-kod bilan ham bo'ladi).<br>3) Sonini o'zgartiring, kerak bo'lsa mijozni tanlang.<br>4) To'lov usulini tanlab <b>Sotish</b> ni bosing — chek chiqadi. Sotmasdan saqlash uchun «Saqlash» ni bosing."],
- [['skidka','chegirma','arzonlash'],"<b>Skidka:</b> kassada «Skidka» tugmasini bosing — har tovar uchun foiz (%) va umumiy skidka maydoni chiqadi. Chekda skidka belgisi va skidkadan keyingi summa ko'rinadi. Foyda faqat sizga ko'rinadi, chekda chiqmaydi."],
- [['qaytar','vozvrat'],"<b>Qaytarish:</b> «Savdolar tarixi»dan chekni oching va «Qaytarish»ni bosing. Tovar omborga qaytadi, savdo hisobotlardan chiqariladi."],
- [['tovar qosh','mahsulot qosh','yangi tovar','tovar kirit','tovar yarat','tovar ornat'],"<b>Tovar qo'shish:</b> «Mahsulotlar» → «Yangi tovar». Nomi, narx, tannarx, qoldiq va (xohlasangiz) rasmini kiriting. Ko'p tovar bo'lsa «Import» orqali Excel'dan nusxalab qo'ying."],
- [['rasm','surat','foto'],"<b>Tovar rasmi:</b> «Mahsulotlar»da tovarni tahrirlang va «Tovar rasmi»ni yuklang. Rasm kassada, chekda va ro'yxatlarda ko'rinadi; ustiga bossangiz kattalashadi."],
- [['xarid','kirim','tovar qabul','omborga ol','tovar keldi'],"<b>Kirim (xarid):</b> «Xaridlar» → «Yangi xarid»: yetkazuvchi, tovar, soni va xarid narxini kiriting. Tovar omborga qo'shiladi va tannarx yangilanadi — foyda shundan hisoblanadi."],
- [['foyda','tannarx','marja','daromad'],"<b>Foyda</b> = sotuv narxi − tannarx. Tannarx — «Xaridlar»da kiritgan oxirgi xarid narxingiz. Kassada har tovar yonida foyda ko'rinadi. Tannarx kiritilmagan tovarda «tannarx yo'q» deb yoziladi."],
- [['nasiya','qarzga sot','qarzga ber','qarz sot','nasiyaga'],"<b>Nasiya:</b> kassada mijozni tanlang va «Mijoz to'ladi» maydoniga to'langan summani yozing — qolgani qarz bo'lib yoziladi. «Mijozlar» bo'limida qarzni ko'rasiz va to'lov qabul qilasiz."],
- [['qarz tolov','tolov qabul','qarzni yop','qarz qaytar','qarz tola'],"<b>Qarz to'lovi:</b> «Mijozlar»da mijoz qatoridagi «To'lov»ni bosing va summani kiriting. Yetkazuvchiga qarz uchun «Yetkazuvchilar»da xuddi shunday."],
- [['yetkazib','yetkazuvchi','taminotchi','haqdor'],"<b>Yetkazuvchilar:</b> «Yetkazuvchilar»da qo'shing, qarzingizni (haqdorlik) ko'ring va to'lov qiling. Xaridni «Xaridlar»da shu yetkazuvchiga bog'laysiz."],
- [['kassa balans','xarajat','naqd','terminal','karta','pul qayerda','kirim chiqim'],"<b>Kassa va xarajat:</b> «Xarajatlar va kassa»da kassadagi pul, kirim-chiqim, naqd/karta/o'tkazma bo'yicha tushum, qarzdorlik va haqdorlik ko'rinadi. Xarajat «Xarajat qo'shish» bilan kiritiladi."],
- [['hisobot','statistika','tahlil','analiz','obzor'],"<b>Hisobot va tahlil:</b> «Hisobotlar» — foyda/zarar; «Tahlil va statistika» — kunlik grafik, hafta kuni, soat, to'lov usullari; «Mahsulotlar reytingi» — eng ko'p sotilgan tovarlar."],
- [['reyting','abc','sotilmayotgan'],"<b>Reyting:</b> «Mahsulotlar reytingi»da tovarlar tushum, soni yoki foyda bo'yicha tartiblanadi; A/B/C sinflari va sotilmayotgan (omborda yotgan) tovarlar ko'rinadi."],
- [['kirish kod','pin','parol','kod qoy'],"<b>Kirish kodi:</b> «Sozlamalar → Kirish kodi (PIN)»da 4–6 raqamli kod qo'ying. Ilova ochilganda shu kod so'raladi. Kod faqat shu qurilmada saqlanadi."],
- [['ulan','kalit','havola','server','bulut'],"<b>Ulanish:</b> sizga berilgan havolani oching yoki kodni kirish oynasiga kiriting. Shundan keyin savdolar avtomatik serverga yuboriladi. Boshqa do'konga o'tish: «Sozlamalar → Server»."],
- [['sinxron','oflayn','internet','ulanmayapti'],"<b>Sinxron:</b> tepada bulut belgisi bor: yashil — hammasi serverda. Internet bo'lmasa ishlashda davom eting, internet qaytgach ma'lumot avtomatik yuboriladi."],
- [['telefon','ilova ornat','android','iphone','bosh ekran','planshet'],"<b>Telefonga o'rnatish:</b> saytni brauzerda oching → menyu → «Bosh ekranga qo'shish» (Android: «Ilovani o'rnatish»; iPhone: Safari → Ulashish → «Bosh ekranga»). Telefonda pastda qulay menyu chiqadi."],
- [['zaxira','backup','tiklash','yoqolib','malumot yoq'],"<b>Zaxira:</b> «Sozlamalar → Zaxira nusxa». Ma'lumot har kuni avtomatik nusxalanadi, serverga ulangan bo'lsa serverda ham saqlanadi."],
- [['chop','printer','chek nusxa','pdf'],"<b>Chek:</b> sotuvdan keyin chek oynasi ochiladi: «Chop etish» yoki «Nusxa». Chekni keyin «Savdolar tarixi»dan ham ochish mumkin."],
- [['shtrix','barcode','skaner'],"<b>Shtrix-kod:</b> tovarga shtrix-kodni «Mahsulotlar»da kiriting. Kassada qidiruv maydoniga skaner bilan o'qitib Enter bosing — tovar savatga tushadi."],
- [['import','excel','csv','eksport','yuklab'],"<b>Excel/CSV:</b> «Mahsulotlar → Import»: Excel'dan <i>nomi; narx; tannarx; soni; toifa</i> qatorlarini nusxalab qo'ying. «CSV» tugmasi ro'yxatni saqlaydi/nusxalaydi."],
- [['saqlash','saqlab qoy','savatni saqla','kutish','keyinroq sot'],"<b>Saqlash:</b> kassada «Saqlash» chekni sotmasdan «Savdolar tarixi»ga saqlaydi (u sotilmaguncha ro'yxat pastida turadi). Keyin chekni oching va «Sotish» yoki «Savatga ochish» ni bosing."],
- [['tungi','qorongi','tema','rejim'],"<b>Tungi rejim:</b> yuqoridagi oy belgisini bosing."],
- [['ombor','qoldiq','inventar','tuzatish'],"<b>Ombor:</b> «Ombor» bo'limida qoldiqlar, ombor qiymati, kam qolgan va sotilmayotgan tovarlar ko'rinadi. «Tuzatish» bilan qoldiqni to'g'rilaysiz, «Kirim» bilan tovar qo'shasiz."],
- [['mijoz qosh','klient','mijoz baza'],"<b>Mijozlar:</b> «Mijozlar»da qo'shing; kassada tanlasangiz xaridlari va qarzi yoziladi. Har do'konning mijozlar bazasi alohida."],
- [['xato','ishlamayapti','muammo','qotib','chiqmayapti','buzildi'],"Xatolik bo'lsa dastur uni avtomatik ishlab chiquvchilarga yuboradi. Sahifani yangilab (F5) qayta urinib ko'ring. Hal bo'lmasa quyidagi manzilga yozing:"+CONTACT]
+{id:'greet',k:['salom','assalom','hayrli','privet','zdravst','hello','=hi','=hey','good morning'],t:{uz:'Salom',ru:'Привет',en:'Hello'},a:{uz:"Salom! Men SarHisob yordamchisiman. Savdo, skidka, xarid, foyda, qarz, ombor yoki ilova sozlamalari haqida so'rang.",ru:'Здравствуйте! Я помощник SarHisob. Спросите про продажу, скидки, закупки, прибыль, долги, склад или настройки.',en:'Hello! I am the SarHisob assistant. Ask about sales, discounts, purchases, profit, debts, stock or settings.'}},
+{id:'thanks',k:['rahmat','raxmat','tashakkur','spasibo','blagodar','thank'],t:{uz:'Rahmat',ru:'Спасибо',en:'Thanks'},a:{uz:'Marhamat! Yana savol bo\'lsa, yozing.',ru:'Пожалуйста! Если будут вопросы — пишите.',en:"You're welcome! Ask anything else."}},
+{id:'about',k:['nimalar qila','nimalarni bil','kim san','imkoniyat','chto umee','chto mojesh','what can you','who are you','nima qila olasan','nima qilasan','pomogi','help me'],t:{uz:'Nimalar qila olasan?',ru:'Что ты умеешь?',en:'What can you do?'},a:{uz:"Men ilova qanday ishlashini tushuntiraman (sotish, skidka, xarid, qaytarish, nasiya, PIN, ulanish, yuklab olish...) va do'kon ma'lumotlarini aytaman: «bugun savdo qancha», «kam qolgan tovarlar», «kim qarzdor», «bu oy foyda». Murakkab savolda Telegram/Email manzilini beraman.",ru:'Объясняю, как работает приложение (продажа, скидки, закупки, возвраты, долги, PIN, подключение, скачивание...) и показываю данные магазина: «сколько продаж сегодня», «что заканчивается», «кто должен», «прибыль за месяц». На сложные вопросы дам контакты поддержки.',en:'I explain how the app works (selling, discounts, purchases, returns, credit, PIN, connecting, downloads...) and show store data: “sales today”, “low stock”, “who owes”, “profit this month”. For complex questions I give the support contacts.'}},
+{id:'sell',k:['sot','sotuv','savdo qil','kassa','chek chiq','prodat','prodav','prodaj','sell','selling','sale','checkout','sotaman','savdo'],t:{uz:'Qanday sotaman?',ru:'Как продавать?',en:'How do I sell?'},a:{uz:"<b>Sotish:</b><br>1) «Kassa (Savdo)» bo'limini oching.<br>2) Tepadagi qidiruvga tovar nomini yozing (rasmi bilan chiqadi) va bosing.<br>3) Sonini o'zgartiring, kerak bo'lsa xaridorni tanlang yoki «Xaridor qo'shish».<br>4) To'lov usulini tanlab <b>Sotish</b> ni bosing — chek chiqadi. Sotmasdan saqlash: «Saqlash».",ru:'<b>Продажа:</b><br>1) Откройте «Касса (Продажа)».<br>2) В поиске сверху введите название товара (появится с фото) и нажмите.<br>3) Измените количество, при необходимости выберите покупателя или «Добавить клиента».<br>4) Выберите способ оплаты и нажмите <b>Продать</b> — появится чек. Сохранить без продажи: «Сохранить».',en:'<b>Selling:</b><br>1) Open “Checkout (Sales)”.<br>2) Type the product name in the search at the top (shows with photo) and click it.<br>3) Change the quantity; pick a customer or “Add customer” if needed.<br>4) Choose the payment method and press <b>Sell</b> — the receipt appears. To save without selling: “Save”.'}},
+{id:'discount',k:['skidk','chegirma','arzonlash','arzon qil','discount','skidka'],t:{uz:"Skidka qanday qo'yiladi?",ru:'Как поставить скидку?',en:'How do I apply a discount?'},a:{uz:"<b>Skidka:</b> kassada «Skidka» tugmasini bosing — har tovar uchun foiz (%) va umumiy skidka maydoni chiqadi. Chekda skidka belgisi va skidkadan keyingi summa ko'rinadi. Foyda faqat sizga ko'rinadi, chekda chiqmaydi.",ru:'<b>Скидка:</b> в кассе нажмите «Скидка» — появятся поле процента для каждого товара и общая скидка. В чеке будет отметка скидки и сумма после скидки. Прибыль видна только вам, в чеке её нет.',en:'<b>Discount:</b> press “Discount” at checkout — a % field for each item and a total discount field appear. The receipt shows the discount mark and the amount after discount. Profit is visible only to you, not on the receipt.'}},
+{id:'return',k:['qaytar','vozvrat','vernut','vozvrash','return','refund','qaytib ber'],t:{uz:'Chekni qanday qaytaraman?',ru:'Как вернуть чек?',en:'How do I return a sale?'},a:{uz:"<b>Qaytarish:</b> «Savdolar tarixi»dan chekni oching va «Qaytarish»ni bosing. Tovar omborga qaytadi, savdo hisobotlardan chiqariladi.",ru:'<b>Возврат:</b> откройте чек в «Истории продаж» и нажмите «Вернуть». Товар вернётся на склад, продажа исчезнет из отчётов.',en:'<b>Return:</b> open the receipt in “Sales history” and press “Return”. The goods go back to stock and the sale is removed from reports.'}},
+{id:'addprod',k:['tovar qosh','mahsulot qosh','yangi tovar','tovar kirit','tovar yarat','mahsulot kirit','tovar och','dobav tovar','tovar dobav','novi tovar','add product','new product','create product','add item','tovar ayt'],t:{uz:"Tovarni qanday qo'shaman?",ru:'Как добавить товар?',en:'How do I add a product?'},a:{uz:"<b>Tovar qo'shish:</b> «Mahsulotlar» → «Yangi tovar». Nomi, narx, tannarx, qoldiq va (xohlasangiz) rasmini kiriting. Ko'p tovar bo'lsa «Import» orqali Excel'dan nusxalab qo'ying.",ru:'<b>Добавить товар:</b> «Товары» → «Новый товар». Укажите название, цену, себестоимость, остаток и (по желанию) фото. Для многих товаров — «Импорт» из Excel.',en:'<b>Add a product:</b> “Products” → “New product”. Enter name, price, cost, stock and (optionally) a photo. For many products use “Import” from Excel.'}},
+{id:'image',k:['rasm','surat','foto','photo','image','picture','izobrajen','fotograf','kartinka'],t:{uz:"Tovarga rasm qanday qo'yiladi?",ru:'Как добавить фото товара?',en:'How do I add a product photo?'},a:{uz:"<b>Tovar rasmi:</b> «Mahsulotlar»da tovarni tahrirlang va «Tovar rasmi»ni yuklang. Rasm kassada, chekda va ro'yxatlarda ko'rinadi; ustiga bossangiz kattalashadi.",ru:'<b>Фото товара:</b> в «Товарах» откройте товар для редактирования и загрузите фото. Оно видно в кассе, чеке и списках; по нажатию увеличивается.',en:'<b>Product photo:</b> edit the product in “Products” and upload a photo. It shows at checkout, on receipts and in lists; click it to enlarge.'}},
+{id:'purchase',k:['xarid','kirim','tovar qabul','sotib ol','omborga ol','tovar keldi','purchase','receive goods','zakup','prixod','postuplen','prinyat tovar'],t:{uz:'Tovar kirimini qanday qilaman?',ru:'Как оформить приход товара?',en:'How do I receive goods?'},a:{uz:"<b>Kirim (xarid):</b> «Xaridlar» → «Yangi xarid»: yetkazuvchi, tovar, soni va xarid narxini kiriting. Tovar omborga qo'shiladi va tannarx yangilanadi — foyda shundan hisoblanadi.",ru:'<b>Приход (закупка):</b> «Закупки» → «Новая закупка»: поставщик, товар, количество и закупочная цена. Товар попадёт на склад, себестоимость обновится — от неё считается прибыль.',en:'<b>Incoming (purchase):</b> “Purchases” → “New purchase”: supplier, product, quantity and purchase price. Stock increases and cost updates — profit is calculated from it.'}},
+{id:'profit',k:['foyda','tannarx','marja','daromad','pribil','pribyl','dohod','rentabel','profit','margin','cost price','sebestoim'],t:{uz:'Foyda qanday hisoblanadi?',ru:'Как считается прибыль?',en:'How is profit calculated?'},a:{uz:"<b>Foyda</b> = sotuv narxi − tannarx. Tannarx — «Xaridlar»da kiritgan oxirgi xarid narxingiz. Kassada har tovar yonida foyda ko'rinadi. Tannarx kiritilmagan tovarda «tannarx yo'q» deb yoziladi.",ru:'<b>Прибыль</b> = цена продажи − себестоимость. Себестоимость — последняя закупочная цена из «Закупок». В кассе прибыль видна у каждого товара. Если себестоимость не указана, написано «нет себестоимости».',en:'<b>Profit</b> = selling price − cost. Cost is your last purchase price from “Purchases”. Profit shows next to each item at checkout. If no cost is set it says “no cost”.'}},
+{id:'credit',k:['nasiya','qarzga','qarzga sot','nasiyaga','v dolg','na kredit','on credit','credit sale'],t:{uz:'Nasiyaga qanday sotaman?',ru:'Как продать в долг?',en:'How do I sell on credit?'},a:{uz:"<b>Nasiya:</b> kassada xaridorni tanlang (yoki «Xaridor qo'shish») va «Mijoz to'ladi» maydoniga to'langan summani yozing — qolgani qarz bo'lib yoziladi. «Mijozlar» bo'limida qarzni ko'rasiz va to'lov qabul qilasiz.",ru:'<b>В долг:</b> выберите покупателя (или «Добавить клиента») и в поле «Клиент оплатил» введите внесённую сумму — остаток запишется в долг. Долги видны в «Клиентах», там же принимается оплата.',en:'<b>On credit:</b> pick the customer (or “Add customer”) and enter the paid amount in “Customer paid” — the rest is recorded as debt. See debts and accept payments in “Customers”.'}},
+{id:'debtpay',k:['qarz tolov','tolov qabul','qarzni yop','qarz qaytar','qarz tola','oplata dolg','pogasit','pay debt','debt payment','qarz ber'],t:{uz:"Qarz to'lovini qanday qabul qilaman?",ru:'Как принять оплату долга?',en:'How do I accept a debt payment?'},a:{uz:"<b>Qarz to'lovi:</b> «Mijozlar»da mijoz qatoridagi «To'lov»ni bosing va summani kiriting. Yetkazuvchiga qarz uchun «Yetkazuvchilar»da xuddi shunday.",ru:'<b>Оплата долга:</b> в «Клиентах» нажмите «Оплата» в строке клиента и введите сумму. Долг поставщику — так же в «Поставщиках».',en:'<b>Debt payment:</b> in “Customers” press “Payment” on the customer row and enter the amount. For supplier debt do the same in “Suppliers”.'}},
+{id:'customer',k:['mijoz qosh','klient','xaridor qosh','mijoz baza','xaridor','add customer','new customer','novi klient','pokupatel','klient dobav','dobav klient','mijoz kirit','yangi mijoz','mijoz yarat','xaridor kirit','yangi xaridor','novi pokupatel'],t:{uz:"Xaridorni qanday qo'shaman?",ru:'Как добавить покупателя?',en:'How do I add a customer?'},a:{uz:"<b>Xaridor:</b> kassada «Xaridor qo'shish»ni bosing, ism yoki do'kon nomini kiriting va saqlang — u darhol tanlanadi. Xaridorlar «Mijozlar» bo'limida ham bor. Har do'konning bazasi alohida.",ru:'<b>Покупатель:</b> в кассе нажмите «Добавить клиента», введите имя или название магазина и сохраните — он сразу выбран. Список — в «Клиентах». База у каждого магазина своя.',en:'<b>Customer:</b> press “Add customer” at checkout, enter the name or store name and save — it is selected immediately. The list is in “Customers”. Each store has its own database.'}},
+{id:'supplier',k:['yetkazib','yetkazuv','taminot','haqdor','postavshik','supplier','vendor'],t:{uz:'Yetkazuvchilar bilan qanday ishlayman?',ru:'Как работать с поставщиками?',en:'How do I work with suppliers?'},a:{uz:"<b>Yetkazuvchilar:</b> «Yetkazuvchilar»da qo'shing, qarzingizni (haqdorlik) ko'ring va to'lov qiling. Xaridni «Xaridlar»da shu yetkazuvchiga bog'laysiz.",ru:'<b>Поставщики:</b> добавляйте их в «Поставщиках», смотрите долг (кредиторку) и оплачивайте. Закупку привязывайте к поставщику в «Закупках».',en:'<b>Suppliers:</b> add them in “Suppliers”, see what you owe and pay. Link purchases to a supplier in “Purchases”.'}},
+{id:'cash',k:['kassa balans','xarajat','naqd','terminal','pul qayerda','kirim chiqim','rasxod','nalichn','cash','expense','kassada pul','schet','dengi'],t:{uz:'Kassa va xarajatlar qayerda?',ru:'Где касса и расходы?',en:'Where are cash and expenses?'},a:{uz:"<b>Kassa va xarajat:</b> «Xarajatlar va kassa»da kassadagi pul, kirim-chiqim, naqd/karta/o'tkazma bo'yicha tushum, qarzdorlik va haqdorlik ko'rinadi. Xarajat «Xarajat qo'shish» bilan kiritiladi.",ru:'<b>Касса и расходы:</b> в «Расходы и касса» — деньги в кассе, приход-расход, выручка по наличным/карте/переводу, дебиторка и кредиторка. Расход добавляется кнопкой «Добавить расход».',en:'<b>Cash & expenses:</b> “Expenses & cash” shows cash in register, income/outflow, takings by cash/card/transfer, receivables and payables. Add an expense with “Add expense”.'}},
+{id:'reports',k:['hisobot','statistika','tahlil','analiz','obzor','otchet','analitik','report','analytics','statistic','grafik'],t:{uz:'Hisobot va tahlil qayerda?',ru:'Где отчёты и аналитика?',en:'Where are reports and analytics?'},a:{uz:"<b>Hisobot va tahlil:</b> «Hisobotlar» — foyda/zarar; «Tahlil va statistika» — kunlik grafik, hafta kuni, soat, to'lov usullari; «Mahsulotlar reytingi» — eng ko'p sotilgan tovarlar.",ru:'<b>Отчёты и аналитика:</b> «Отчёты» — прибыль/убытки; «Аналитика и статистика» — график по дням, дни недели, часы, способы оплаты; «Рейтинг товаров» — самые продаваемые.',en:'<b>Reports & analytics:</b> “Reports” — profit/loss; “Analytics & statistics” — daily chart, weekdays, hours, payment methods; “Product ranking” — best sellers.'}},
+{id:'rating',k:['reyting','abc','sotilmayotgan','top tovar','rating','ranking','best sell','populyarn','hit tovar'],t:{uz:'Mahsulotlar reytingi nima?',ru:'Что такое рейтинг товаров?',en:'What is product ranking?'},a:{uz:"<b>Reyting:</b> «Mahsulotlar reytingi»da tovarlar tushum, soni yoki foyda bo'yicha tartiblanadi; A/B/C sinflari va sotilmayotgan (omborda yotgan) tovarlar ko'rinadi.",ru:'<b>Рейтинг:</b> в «Рейтинге товаров» товары сортируются по выручке, количеству или прибыли; видны классы A/B/C и непродаваемые товары.',en:'<b>Ranking:</b> “Product ranking” sorts products by revenue, quantity or profit; shows A/B/C classes and slow-moving stock.'}},
+{id:'pin',k:['kirish kod','pin','parol','kod qoy','kod ornat','password','access code','kod vhoda','pin kod','parol'],t:{uz:'Kirish kodi (PIN) nima?',ru:'Что такое код входа (PIN)?',en:'What is the access code (PIN)?'},a:{uz:"<b>Kirish kodi:</b> «Sozlamalar → Kirish kodi (PIN)»da 4–6 raqamli kod qo'ying. Ilova ochilganda shu kod so'raladi. Kod faqat shu qurilmada saqlanadi.",ru:'<b>Код входа:</b> в «Настройки → Код входа (PIN)» задайте 4–6 цифр. Он запрашивается при открытии приложения и хранится только на этом устройстве.',en:'<b>Access code:</b> set 4–6 digits in “Settings → Access code (PIN)”. It is asked when the app opens and stays on this device only.'}},
+{id:'connect',k:['ulan','kalit','havola','server','bulut','podklyuch','ssilka','connect','link','cloud','kod ber','ulash'],t:{uz:"Do'konni qanday ulayman?",ru:'Как подключить магазин?',en:'How do I connect a store?'},a:{uz:"<b>Ulanish:</b> sizga berilgan havolani oching yoki kodni kirish oynasiga kiriting. Shundan keyin savdolar avtomatik serverga yuboriladi. Boshqa do'konga o'tish: «Sozlamalar → Server».",ru:'<b>Подключение:</b> откройте выданную вам ссылку или введите код на экране входа. После этого продажи автоматически уходят на сервер. Сменить магазин: «Настройки → Сервер».',en:'<b>Connecting:</b> open the link you were given or enter the code on the entry screen. Sales are then sent to the server automatically. Switch store: “Settings → Server”.'}},
+{id:'sync',k:['sinxron','sinhron','oflayn','internet','ulanmayapti','offline','sync','bez interneta','net seti','synchron'],t:{uz:"Internet bo'lmasa nima bo'ladi?",ru:'Что будет без интернета?',en:'What if there is no internet?'},a:{uz:"<b>Sinxron:</b> tepada bulut belgisi bor: yashil — hammasi serverda. Internet bo'lmasa ishlashda davom eting, internet qaytgach ma'lumot avtomatik yuboriladi.",ru:'<b>Синхронизация:</b> вверху значок облака: зелёный — всё на сервере. Без интернета продолжайте работать — данные отправятся автоматически, когда он появится.',en:'<b>Sync:</b> the cloud icon at the top: green means everything is on the server. Without internet keep working — data is sent automatically when it returns.'}},
+{id:'phone',k:['telefon','ilova ornat','android','iphone','bosh ekran','planshet','ustanov','prilojen','install','phone','mobile','home screen','telefonga','smartfon'],t:{uz:"Telefonga qanday o'rnataman?",ru:'Как установить на телефон?',en:'How do I install it on my phone?'},a:{uz:"<b>Telefonga o'rnatish:</b> saytni brauzerda oching → menyu → «Bosh ekranga qo'shish» (Android: «Ilovani o'rnatish»; iPhone: Safari → Ulashish → «Bosh ekranga»). Telefonda pastda qulay menyu chiqadi.",ru:'<b>Установка на телефон:</b> откройте сайт в браузере → меню → «Добавить на главный экран» (Android: «Установить приложение»; iPhone: Safari → Поделиться → «На экран Домой»). На телефоне внизу появится удобное меню.',en:'<b>Install on phone:</b> open the site in the browser → menu → “Add to Home screen” (Android: “Install app”; iPhone: Safari → Share → “Add to Home Screen”). A handy bottom menu appears on phones.'}},
+{id:'backup',k:['zaxira','backup','tiklash','yoqolib','malumot yoq','rezerv','vosstanov','restore','lost data','poterya','kopiya'],t:{uz:'Zaxira nusxa qanday olinadi?',ru:'Как сделать резервную копию?',en:'How do I make a backup?'},a:{uz:"<b>Zaxira:</b> «Sozlamalar → Zaxira nusxa». Ma'lumot har kuni avtomatik nusxalanadi, serverga ulangan bo'lsa serverda ham saqlanadi.",ru:'<b>Резервная копия:</b> «Настройки → Резервная копия». Данные копируются автоматически каждый день, а при подключении к серверу хранятся и на сервере.',en:'<b>Backup:</b> “Settings → Backup”. Data is copied automatically every day and, if connected, is also stored on the server.'}},
+{id:'print',k:['chop','printer','chek nusxa','pdf','yuklab','skachat','pechat','print','download','save receipt','chek yukla','rasmga ol','chek rasm','chek pdf','rasm qilib','pdf qilib','chekni saqla','chekni yukla'],t:{uz:'Chekni qanday chop etaman yoki yuklab olaman?',ru:'Как распечатать или скачать чек?',en:'How do I print or download a receipt?'},a:{uz:"<b>Chek:</b> sotuvdan keyin chek oynasi ochiladi: «Chop etish», «Nusxa» yoki <b>«Yuklab olish»</b> (PDF yoki Rasm). Chekni keyin «Savdolar tarixi»dan ham ochish mumkin.",ru:'<b>Чек:</b> после продажи откроется окно чека: «Печать», «Копия» или <b>«Скачать»</b> (PDF или Изображение). Чек можно открыть позже в «Истории продаж».',en:'<b>Receipt:</b> after a sale the receipt opens: “Print”, “Copy” or <b>“Download”</b> (PDF or Image). You can reopen it later from “Sales history”.'}},
+{id:'barcode',k:['shtrix','barcode','skaner','shtrih','scanner','shtrikh'],t:{uz:'Shtrix-kod bilan qanday ishlayman?',ru:'Как работать со штрих-кодом?',en:'How do I use barcodes?'},a:{uz:"<b>Shtrix-kod:</b> tovarga shtrix-kodni «Mahsulotlar»da kiriting. Kassada qidiruv maydoniga skaner bilan o'qitib Enter bosing — tovar savatga tushadi.",ru:'<b>Штрих-код:</b> укажите штрих-код товара в «Товарах». В кассе отсканируйте его в поле поиска и нажмите Enter — товар добавится.',en:'<b>Barcode:</b> enter the barcode in “Products”. At checkout scan it into the search box and press Enter — the product is added.'}},
+{id:'import',k:['import','excel','csv','eksport','export','eksel','tablits'],t:{uz:"Excel'dan qanday yuklayman?",ru:'Как загрузить из Excel?',en:'How do I import from Excel?'},a:{uz:"<b>Excel/CSV:</b> «Mahsulotlar → Import»: Excel'dan <i>nomi; narx; tannarx; soni; toifa</i> qatorlarini nusxalab qo'ying. «CSV» tugmasi ro'yxatni saqlaydi/nusxalaydi.",ru:'<b>Excel/CSV:</b> «Товары → Импорт»: скопируйте из Excel строки <i>название; цена; себестоимость; кол-во; категория</i>. Кнопка «CSV» сохраняет/копирует список.',en:'<b>Excel/CSV:</b> “Products → Import”: paste rows <i>name; price; cost; qty; category</i> copied from Excel. The “CSV” button saves/copies the list.'}},
+{id:'draft',k:['saqlash','saqlab qoy','savatni saqla','kutish','keyinroq sot','sohran','save sale','draft','hold','otlozh','saqlash tugma','saqla'],t:{uz:'«Saqlash» tugmasi nima qiladi?',ru:'Что делает кнопка «Сохранить»?',en:'What does the “Save” button do?'},a:{uz:"<b>Saqlash:</b> kassada «Saqlash» chekni sotmasdan «Savdolar tarixi»ga saqlaydi (u sotilmaguncha ro'yxat pastida turadi). Keyin chekni oching va «Sotish» yoki «Savatga ochish» ni bosing.",ru:'<b>Сохранить:</b> «Сохранить» в кассе кладёт чек в «Историю продаж» без продажи (до продажи он остаётся внизу списка). Потом откройте чек и нажмите «Продать» или «Открыть в корзине».',en:'<b>Save:</b> “Save” at checkout puts the receipt into “Sales history” without selling (it stays at the bottom until sold). Later open it and press “Sell” or “Open in cart”.'}},
+{id:'dark',k:['tungi','qorongi','tema','rejim','temn','night','dark','theme'],t:{uz:'Tungi rejim qanday yoqiladi?',ru:'Как включить ночной режим?',en:'How do I enable dark mode?'},a:{uz:"<b>Tungi rejim:</b> yuqoridagi oy belgisini bosing.",ru:'<b>Ночной режим:</b> нажмите значок луны вверху.',en:'<b>Dark mode:</b> press the moon icon at the top.'}},
+{id:'stock',k:['ombor','qoldiq','inventar','tuzatish','sklad','ostatok','stock','warehouse','inventory','zapas'],t:{uz:'Ombor bo\'limi nima qiladi?',ru:'Что делает раздел «Склад»?',en:'What does the Warehouse section do?'},a:{uz:"<b>Ombor:</b> «Ombor» bo'limida qoldiqlar, ombor qiymati, kam qolgan va sotilmayotgan tovarlar ko'rinadi. «Tuzatish» bilan qoldiqni to'g'rilaysiz, «Kirim» bilan tovar qo'shasiz.",ru:'<b>Склад:</b> в «Складе» видны остатки, стоимость склада, товары на исходе и непродаваемые. «Исправить» корректирует остаток, «Приход» добавляет товар.',en:'<b>Warehouse:</b> shows stock levels, stock value, low and slow-moving products. “Adjust” fixes a quantity, “Receive” adds goods.'}},
+{id:'lang',k:['til ','=til','tilni','yozuv','kirill','lotin','=rus','ruscha','inglizcha','yazik','language','russian','english','cyrillic','latin','uzbek tili','perevod','tilga'],t:{uz:"Tilni qanday o'zgartiraman?",ru:'Как сменить язык?',en:'How do I change the language?'},a:{uz:"<b>Til:</b> «Sozlamalar → Til va yozuv»da O'zbekcha (lotin), Ўзбекча (кирилл), Русский yoki English ni tanlang. Butun ilova shu tilda bo'ladi.",ru:'<b>Язык:</b> в «Настройки → Язык и письменность» выберите O\'zbekcha (латиница), Ўзбекча (кириллица), Русский или English. Всё приложение переключится.',en:'<b>Language:</b> choose O\'zbekcha (Latin), Ўзбекча (Cyrillic), Русский or English in “Settings → Language & script”. The whole app switches.'}},
+{id:'settings',k:['dokon nom','dokon malumot','sozlama','nastroyk','settings','manzil ozgar','telefon ozgar','dollar kurs','chek pastki','nazvanie magazin','store name','store details'],t:{uz:"Do'kon ma'lumotlarini qayerda o'zgartiraman?",ru:'Где изменить данные магазина?',en:'Where do I change store details?'},a:{uz:"<b>Do'kon ma'lumotlari:</b> «Sozlamalar → Do'kon ma'lumotlari»da do'kon nomi, telefon, manzil, dollar kursi va chek pastki yozuvini o'zgartirasiz.",ru:'<b>Данные магазина:</b> в «Настройки → Данные магазина» меняются название, телефон, адрес, курс доллара и подпись внизу чека.',en:'<b>Store details:</b> change the store name, phone, address, dollar rate and receipt footer in “Settings → Store details”.'}},
+{id:'error',k:['xato','ishlamayapti','muammo','qotib','chiqmayapti','buzildi','oshibk','ne rabotaet','problem','error','bug','not working','broken','sbo'],t:{uz:'Xatolik chiqsa nima qilaman?',ru:'Что делать при ошибке?',en:'What if I get an error?'},a:{uz:"Xatolik bo'lsa dastur uni avtomatik ishlab chiquvchilarga yuboradi. Sahifani yangilab (F5) qayta urinib ko'ring. Hal bo'lmasa quyidagi manzilga yozing:",ru:'При ошибке приложение само отправляет её разработчикам. Обновите страницу (F5) и попробуйте снова. Если не помогло — напишите по контактам ниже:',en:'On an error the app reports it to the developers automatically. Refresh (F5) and try again. If it persists, write to the contacts below:'},contact:true}
 ];
-function aiData(nq){const L=live(),td=L.filter(s=>ymd(s.date)===ymd(new Date())),mk=mkey(new Date()),mo=L.filter(s=>mkey(s.date)===mk),h=(...w)=>w.some(x=>nq.includes(x));
-  if(h('bugun')&&h('foyda'))return `Bugungi foyda: <b>${money(sum(td,saleProfit))}</b> (${td.length} ta chek).`;
-  if(h('bugun')&&h('savdo','tushum','sotuv'))return `Bugungi savdo: <b>${money(sum(td,s=>s.total))}</b> (${td.length} ta chek).`;
-  if(h('oylik','bu oy')&&h('foyda'))return `Bu oydagi foyda: <b>${money(sum(mo,saleProfit))}</b>.`;
-  if(h('oylik','bu oy')&&h('savdo','tushum','sotuv'))return `Bu oydagi savdo: <b>${money(sum(mo,s=>s.total))}</b> (${mo.length} ta chek).`;
-  if(h('eng kop sotil','top tovar','eng yaxshi tovar')){const m={};mo.forEach(s=>s.items.forEach(i=>m[i.name]=(m[i.name]||0)+i.qty));const t=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5);return t.length?`Bu oyning eng ko'p sotilgan tovarlari:<br>${t.map(([n,q],i)=>`${i+1}. ${esc(n)} — <b>${fmt(q)}</b> ta`).join('<br>')}`:'Bu oy hali savdo yo\'q.'}
-  if(h('kam qolgan','tugagan','tugayotgan','qoldiq kam')){const l=lowList().slice(0,8);return l.length?`Kam qolgan tovarlar:<br>${l.map(p=>`• ${esc(p.name)} — <b>${p.stock}</b> ${esc(p.unit)}`).join('<br>')}`:'Hamma tovar yetarli ✓'}
-  if(h('qarzdor','kim qarz','qarzlar')){const d=S.customers.map(c=>({n:c.name,d:custDebt(c.id)})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d).slice(0,6);return d.length?`Qarzdorlar (jami <b>${money(totalDebt())}</b>):<br>${d.map(x=>`• ${esc(x.n)} — <b>${fmt(x.d)}</b>`).join('<br>')}`:'Qarzdor mijoz yo\'q ✓'}
-  if(h('haqdor')||(h('yetkazuvchi')&&h('qarz')))return `Yetkazuvchilarga qarzingiz: <b>${money(sum(S.suppliers,s=>Math.max(0,suppDebt(s.id))))}</b>.`;
-  if(h('kassa','balans','pul qancha'))return `Kassadagi pul (hisob bo'yicha): <b>${money(cashBalance())}</b>.`;
+const CONTACT_HTML=`<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px"><a href="https://t.me/kh_sardorbekk" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">Telegram: @kh_sardorbekk</a><a href="mailto:coresani5@gmail.com" style="color:var(--pri);font-weight:700">Email: coresani5@gmail.com</a></div>`;
+const L3=(o)=>o[LANG.cur==='uzc'?'uz':LANG.cur]||o.uz;
+function aiData(nq){const toks=nq.split(' ').filter(Boolean),h=(...st)=>st.some(s=>hitStem(toks,s)),L=live(),td=L.filter(s=>ymd(s.date)===ymd(new Date())),mk=mkey(new Date()),mo=L.filter(s=>mkey(s.date)===mk);
+  const SALES=['savdo','tushum','sotuv','prodaj','viruch','sales','revenue','income','oborot'],PROF=['foyda','pribil','pribyl','profit'],TODAY=['bugun','segodn','today'],MONTH=['oylik','=oy','bu oy','mesyac','mesyats','month'];
+  const say=(u,r,e)=>L3({uz:u,ru:r,en:e});
+  if(h(...TODAY)&&h(...PROF))return say(`Bugungi foyda: <b>${money(sum(td,saleProfit))}</b> (${td.length} ta chek).`,`Прибыль за сегодня: <b>${money(sum(td,saleProfit))}</b> (чеков: ${td.length}).`,`Today's profit: <b>${money(sum(td,saleProfit))}</b> (${td.length} receipts).`);
+  if(h(...TODAY)&&h(...SALES))return say(`Bugungi savdo: <b>${money(sum(td,s=>s.total))}</b> (${td.length} ta chek).`,`Продажи за сегодня: <b>${money(sum(td,s=>s.total))}</b> (чеков: ${td.length}).`,`Today's sales: <b>${money(sum(td,s=>s.total))}</b> (${td.length} receipts).`);
+  if(h(...MONTH)&&h(...PROF))return say(`Bu oydagi foyda: <b>${money(sum(mo,saleProfit))}</b>.`,`Прибыль за месяц: <b>${money(sum(mo,saleProfit))}</b>.`,`Profit this month: <b>${money(sum(mo,saleProfit))}</b>.`);
+  if(h(...MONTH)&&h(...SALES))return say(`Bu oydagi savdo: <b>${money(sum(mo,s=>s.total))}</b> (${mo.length} ta chek).`,`Продажи за месяц: <b>${money(sum(mo,s=>s.total))}</b> (чеков: ${mo.length}).`,`Sales this month: <b>${money(sum(mo,s=>s.total))}</b> (${mo.length} receipts).`);
+  if(h('eng kop','kop sotil','top tovar','eng yaxshi tovar','samiy prodavaem','samie prodavaem','best sell','most sold','populyarn')){const m={};mo.forEach(s=>s.items.forEach(i=>m[i.name]=(m[i.name]||0)+i.qty));const t=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5);const lst=t.map(([n,q],i)=>`${i+1}. ${esc(n)} — <b>${fmt(q)}</b>`).join('<br>');return t.length?say(`Bu oyning eng ko'p sotilgan tovarlari:<br>${lst}`,`Самые продаваемые товары месяца:<br>${lst}`,`Best-selling products this month:<br>${lst}`):say("Bu oy hali savdo yo'q.",'В этом месяце продаж пока нет.','No sales this month yet.')}
+  if(h('kam qolgan','tugagan','tugayotgan','qoldiq kam','konchil','zakanch','zakanchiv','low stock','running out','out of stock','nehvat','kam qoldi')){const l=lowList().slice(0,8);const lst=l.map(p=>`• ${esc(p.name)} — <b>${p.stock}</b> ${esc(p.unit)}`).join('<br>');return l.length?say(`Kam qolgan tovarlar:<br>${lst}`,`Товары на исходе:<br>${lst}`,`Low-stock products:<br>${lst}`):say('Hamma tovar yetarli ✓','Всех товаров достаточно ✓','All products in stock ✓')}
+  if(h('qarzdor','kim qarz','qarzlar','dolzhnik','kto dolj','debtor','who owes')){const d=S.customers.map(c=>({n:c.name,d:custDebt(c.id)})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d).slice(0,6);const lst=d.map(x=>`• ${esc(x.n)} — <b>${fmt(x.d)}</b>`).join('<br>');return d.length?say(`Qarzdorlar (jami <b>${money(totalDebt())}</b>):<br>${lst}`,`Должники (всего <b>${money(totalDebt())}</b>):<br>${lst}`,`Debtors (total <b>${money(totalDebt())}</b>):<br>${lst}`):say("Qarzdor mijoz yo'q ✓",'Должников нет ✓','No debtors ✓')}
+  if(h('haqdor')||(h('yetkazuv','postavshik','supplier')&&h('qarz','dolg','owe','debt')))return say(`Yetkazuvchilarga qarzingiz: <b>${money(sum(S.suppliers,s=>Math.max(0,suppDebt(s.id))))}</b>.`,`Вы должны поставщикам: <b>${money(sum(S.suppliers,s=>Math.max(0,suppDebt(s.id))))}</b>.`,`You owe suppliers: <b>${money(sum(S.suppliers,s=>Math.max(0,suppDebt(s.id))))}</b>.`);
+  if(h('kassa','balans','kassada','cash balance','v kasse')&&h('qancha','skolko','how much','balans','balance','necha','qolgan'))return say(`Kassadagi pul (hisob bo'yicha): <b>${money(cashBalance())}</b>.`,`Деньги в кассе (по учёту): <b>${money(cashBalance())}</b>.`,`Cash in register (by records): <b>${money(cashBalance())}</b>.`);
   return null}
-function aiAnswer(q){const nq=nzq(q);if(!nq)return null;const d=aiData(nq);if(d)return d;let best=null,bs=0;
-  KB.forEach(([ks,a])=>{let sc=0;ks.forEach(k=>{if(nq.includes(k))sc+=k.length});if(sc>bs){bs=sc;best=a}});
-  return bs>=4?best:null}
+function aiTopic(id){const e=KB.find(x=>x.id===id);if(!e)return null;return L3(e.a)+(e.contact?CONTACT_HTML:'')}
+function aiAnswer(q){const nq=nlNorm(q);if(!nq)return null;const d=aiData(nq);if(d)return{html:d};
+  const toks=nq.split(' ').filter(Boolean);const sc=KB.map(e=>{let s=0;e.k.forEach(k=>{k=k.trim();if(k&&hitStem(toks,k))s+=stemW(k)+(k.length>=6?1:0)});return[s,e]}).sort((a,b)=>b[0]-a[0]);
+  if(sc[0][0]>=2)return{html:L3(sc[0][1].a)+(sc[0][1].contact?CONTACT_HTML:''),id:sc[0][1].id};
+  return{miss:true,sugg:sc.filter(x=>x[0]>=1).slice(0,3).map(x=>x[1])}}
 let aiMsgs=[];
-function aiRender(){const m=$('#aiMsgs');if(!m)return;m.innerHTML=aiMsgs.map(x=>`<div class="msg ${x.r}">${x.t}</div>`).join('');m.scrollTop=m.scrollHeight}
-function aiSay(q){q=String(q||'').trim();if(!q)return;aiMsgs.push({r:'u',t:esc(q)});const a=aiAnswer(q);aiMsgs.push({r:'b',t:a||`Bu savol biroz murakkab — men uni aniq hal qila olmadim. Eng to'g'ri javob uchun Yordam bo'limidagi manzilga yozing:${CONTACT}`});aiRender()}
-function aiOpen(){const p=$('#aiPanel');p.classList.toggle('open');if(p.classList.contains('open')){if(!aiMsgs.length){aiMsgs.push({r:'b',t:"Salom! Men SarHisob yordamchisiman. Ilova qanday ishlashini tushuntiraman va do'koningiz ma'lumotlari (savdo, foyda, qoldiq, qarz) bo'yicha savollarga javob beraman."})}aiRender();setTimeout(()=>$('#aiIn').focus(),50)}}
+function aiRender(){const m=$('#aiMsgs');if(!m)return;m.innerHTML=aiMsgs.map(x=>`<div class="msg ${x.r}" ${x.r==='u'?'data-nolang':''}>${x.t}</div>`).join('');m.scrollTop=m.scrollHeight}
+function aiBot(html){aiMsgs.push({r:'b',t:LANG.cur==='uzc'?uz2cHtml(html):html})}
+function aiSay(q,label){q=String(q||'').trim();if(!q)return;aiMsgs.push({r:'u',t:esc(label||q)});const a=aiAnswer(q);
+  if(a.html)aiBot(a.html);
+  else{const sug=a.sugg.length?a.sugg:['sell','discount','purchase','profit'].map(id=>KB.find(e=>e.id===id));
+    const chips=sug.map(e=>`<button class="chip" data-act="aitopic" data-id="${e.id}">${esc(L3(e.t))}</button>`).join(' ');
+    aiBot(L3({uz:"Savolingizni to'liq tushunmadim. Quyidagilardan birini bosing yoki boshqacha yozib ko'ring:",ru:'Не совсем понял вопрос. Нажмите один из вариантов ниже или переформулируйте:',en:"I didn't quite get that. Tap one of these or rephrase:"})+`<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${chips}</div>`+L3({uz:"<div style=\"margin-top:10px\">Aniq javob kerak bo'lsa, yordam manziliga yozing:</div>",ru:'<div style="margin-top:10px">Если нужен точный ответ — напишите в поддержку:</div>',en:'<div style="margin-top:10px">For an exact answer, contact support:</div>'})+CONTACT_HTML)}
+  aiRender()}
+function aiOpen(){const p=$('#aiPanel');p.classList.toggle('open');if(p.classList.contains('open')){if(!aiMsgs.length)aiBot(L3(KB.find(e=>e.id==='greet').a)+'<br><br>'+L3({uz:"Menga o'zbekcha, ruscha yoki inglizcha yozishingiz mumkin.",ru:'Можете писать по-узбекски, по-русски или по-английски.',en:'You can write in Uzbek, Russian or English.'}));aiRender();setTimeout(()=>$('#aiIn').focus(),50)}}
+
+/* ============ til: lotin / kirill / rus / ingliz ============ */
+const LANG={cur:'uz'},LANGS=[['uz',"O'zbekcha (lotin)"],['uzc','Ўзбекча (кирилл)'],['ru','Русский'],['en','English']];
+const DICT_SRC=`Boshqaruv paneli | Панель управления | Dashboard
+Kassa (Savdo) | Касса (Продажа) | Checkout (Sales)
+Mahsulotlar reytingi | Рейтинг товаров | Product ranking
+Mahsulotlar | Товары | Products
+Ombor qiymati (tannarx) | Стоимость склада (себестоимость) | Stock value (cost)
+Ombor qiymati | Стоимость склада | Stock value
+Ombor qoldig'i | Остаток на складе | Stock quantity
+Ombor | Склад | Warehouse
+Savdolar tarixi | История продаж | Sales history
+Xaridlar (kirim) | Закупки (приход) | Purchases (incoming)
+Xaridlar | Закупки | Purchases
+Mijozlar qarzi (nasiya) | Долги клиентов (в долг) | Customer debts (credit)
+Mijozlar bizga qarz | Клиенты должны нам | Customers owe us
+Mijozlar | Клиенты | Customers
+Yetkazuvchilardan tovar qabul qilish | Приём товара от поставщиков | Receiving goods from suppliers
+Yetkazuvchilarga qarz: | Долг поставщикам: | Owed to suppliers:
+Yetkazuvchilar | Поставщики | Suppliers
+Yetkazuvchi | Поставщик | Supplier
+Xarajatlar va kassa | Расходы и касса | Expenses & cash
+Xarajatlar ro'yxati | Список расходов | Expense list
+Xarajat qo'shish | Добавить расход | Add expense
+Yangi xarajat | Новый расход | New expense
+Hisobotlar | Отчёты | Reports
+Tahlil va statistika | Аналитика и статистика | Analytics & statistics
+Sozlamalar | Настройки | Settings
+Bosh | Главная | Home
+Kassa | Касса | Checkout
+Tovar | Товар | Product
+Xarid | Закупка | Purchase
+Menyu | Меню | Menu
+Yordam kerakmi? | Нужна помощь? | Need help?
+Yordam uchun | Для помощи | For help
+Yordam | Помощь | Help
+Sotuvchi paneli | Панель продавца | Seller panel
+Sotuvchi | Продавец | Seller
+Chiqish | Выход | Log out
+Tovar, mijoz yoki bo'lim qidirish… | Поиск товара, клиента или раздела… | Search product, customer or section…
+Tovar, mijoz yoki bo'lim nomi… | Название товара, клиента или раздела… | Product, customer or section name…
+Yangi savdo | Новая продажа | New sale
+Tungi rejim | Ночной режим | Dark mode
+Sinxronlash | Синхронизация | Sync
+Sinxronlangan | Синхронизировано | Synced
+Sinxronlanmoqda… | Синхронизация… | Syncing…
+Serverga ulanmagan (faqat shu qurilmada) | Нет подключения к серверу (только это устройство) | Not connected to server (this device only)
+Oflayn — internet yo'q | Офлайн — нет интернета | Offline — no internet
+Kam qolgan tovarlar | Товары на исходе | Low-stock products
+AI yordamchi | ИИ-помощник | AI assistant
+Ilova bo'yicha yordam va do'kon ma'lumotlari | Помощь по приложению и данные магазина | App help and store data
+Tezkor qidiruv | Быстрый поиск | Quick search
+Bo'lim | Раздел | Section
+Hammasi | Все | All
+Xush kelibsiz 👋 | Добро пожаловать 👋 | Welcome 👋
+Bugun | Сегодня | Today
+Oylik savdo | Продажи за месяц | Monthly sales
+Oylik foyda | Прибыль за месяц | Monthly profit
+ta qarzdor | должников | debtors
+xil tovar | видов товара | product types
+o'tgan oyga nisbatan | к прошлому месяцу | vs last month
+oldingi davrga nisbatan | к прошлому периоду | vs previous period
+Savdo dinamikasi | Динамика продаж | Sales trend
+So'nggi 12 oy | Последние 12 мес. | Last 12 months
+Foyda o'sishi | Рост прибыли | Profit growth
+So'nggi savdolar | Последние продажи | Recent sales
+Mijoz | Клиент | Customer
+Summa (so'm) | Сумма (сум) | Amount (UZS)
+Summa (skidkasiz): | Сумма (без скидки): | Subtotal (no discount):
+Summa | Сумма | Amount
+Holat | Статус | Status
+Vaqt | Время | Time
+Oddiy xaridor | Обычный покупатель | Walk-in customer
+To'langan | Оплачено | Paid
+Nasiya (qarz) | В долг (долг) | Credit (debt)
+Nasiya | В долг | Credit
+Qaytarilgan | Возвращено | Returned
+QAYTARILGAN | ВОЗВРАЩЕНО | RETURNED
+Saqlangan chek № | Сохранённый чек № | Saved receipt №
+Saqlangan chek | Сохранённый чек | Saved receipt
+Saqlangan | Сохранён | Saved
+SAQLANGAN | СОХРАНЁН | SAVED
+To'lov usullari | Способы оплаты | Payment methods
+bu oy | в этом месяце | this month
+Bu oy kirim | Приход за месяц | Income this month
+Bu oy chiqim | Расход за месяц | Outflow this month
+Bu oy xarajatlar | Расходы за месяц | Expenses this month
+Bu oy | Этот месяц | This month
+bugungi savdo | продаж сегодня | sales today
+Bugungi tushum | Выручка сегодня | Today's revenue
+Bugun savdo qancha? | Сколько продаж сегодня? | How much sales today?
+Diqqat talab qiladi | Требует внимания | Needs attention
+Kassadagi pul (balans) | Деньги в кассе (баланс) | Cash in register (balance)
+Kassadagi pul | Деньги в кассе | Cash in register
+Hamma tovar yetarli ✓ | Всех товаров достаточно ✓ | All products in stock ✓
+hozir | сейчас | just now
+daq oldin | мин. назад | min ago
+soat oldin | ч. назад | h ago
+kun oldin | дн. назад | d ago
+Tovar nomini yozing — rasmi bilan chiqadi; bosing yoki Enter bilan qo'shing (shtrix-kod ham bo'ladi) | Введите название товара — появится с фото; нажмите или Enter, чтобы добавить (можно штрих-код) | Type the product name — it shows with a photo; click or press Enter to add (barcode works too)
+F2 — qidiruv · F8 — saqlash · F9 — sotish | F2 — поиск · F8 — сохранить · F9 — продать | F2 — search · F8 — save · F9 — sell
+Tovar nomi, SKU yoki shtrix-kod… | Название, SKU или штрих-код… | Name, SKU or barcode…
+Tovarlar (nomini yozsangiz qidiradi) | Товары (введите название для поиска) | Products (type a name to search)
+Tovarlar | Товары | Products
+Hali tovar yo'q. | Пока нет товаров. | No products yet.
+Namuna: 20 ta elektronika qo'shish | Образец: добавить 20 электроники | Sample: add 20 electronics
+Namuna: 20 ta elektronika | Образец: 20 электроники | Sample: 20 electronics
+Sinab ko'rish uchun | Для пробы | For testing
++ qo'shish | + добавить | + add
+Tovar topilmadi | Товар не найден | Product not found
+HISOB-FAKTURA | СЧЁТ-ФАКТУРА | INVOICE
+Skidka (chegirma) qo'yish | Установить скидку | Apply discount
+Skidka % | Скидка % | Discount %
+Skidka: | Скидка: | Discount:
+Skidka | Скидка | Discount
+SKIDKA | СКИДКА | DISCOUNT
+Umumiy skidka: | Общая скидка: | Total discount:
+Xaridor qo'shish | Добавить клиента | Add customer
+Tel: | Тел: | Tel:
+Manzil: | Адрес: | Address:
+Manzil | Адрес | Address
+Telefon | Телефон | Phone
+Nomi / FIO * | Название / ФИО * | Name / Full name *
+Nomi * | Название * | Name *
+Nomi | Название | Name
+Soni | Кол-во | Qty
+Narx | Цена | Price
+Foyda: | Прибыль: | Profit:
+Foyda marjasi: | Маржа прибыли: | Profit margin:
+Foyda | Прибыль | Profit
+Yalpi foyda | Валовая прибыль | Gross profit
+Sof foyda (xarajatsiz) | Чистая прибыль (без расходов) | Net profit (before expenses)
+Yuqoridagi qidiruvdan tovar tanlang — shu yerga qo'shiladi | Выберите товар через поиск выше — он появится здесь | Pick a product from the search above — it will appear here
+To'lov uchun: | К оплате: | To pay:
+Skidkadan keyin (to'lov uchun): | После скидки (к оплате): | After discount (to pay):
+Mijoz to'ladi | Клиент оплатил | Customer paid
+Qaytim | Сдача | Change
+Naqd | Наличные | Cash
+Karta (terminal) | Карта (терминал) | Card (terminal)
+Karta | Карта | Card
+O'tkazma | Перевод | Transfer
+Sotish | Продать | Sell
+Saqlash | Сохранить | Save
+tannarx yo'q | нет себестоимости | no cost
+Tozalash | Очистить | Clear
+Chek № | Чек № | Receipt №
+Chek: | Чек: | Receipt:
+Cheklar soni | Количество чеков | Number of receipts
+Cheklar: | Чеков: | Receipts:
+chek | чек | receipt
+Jami xaridlar | Всего закупок | Total purchases
+Jami xarid | Всего закупок | Total purchased
+Jami qarz: | Общий долг: | Total debt:
+Jami: | Итого: | Total:
+Topshirdim: | Сдал: | Handed over:
+Qabul qildim: | Принял: | Received:
+Xaridingiz uchun rahmat! | Спасибо за покупку! | Thank you for your purchase!
+Savatga ochish | Открыть в корзине | Open in cart
+Qaytarish | Вернуть | Return
+Nusxa | Копия | Copy
+Chop etish | Печать | Print
+Chop etish ochilmasa, «Nusxa» tugmasidan foydalaning | Если печать не открылась, используйте кнопку «Копия» | If print doesn't open, use the “Copy” button
+Yuklab olish | Скачать | Download
+PDF | PDF | PDF
+Rasm | Изображение | Image
+O'chirish | Удалить | Delete
+Olib tashlash | Убрать | Remove
+Tahrirlash | Редактировать | Edit
+Bekor qilish | Отмена | Cancel
+Tasdiqlang | Подтвердите | Please confirm
+Saqlandi | Сохранено | Saved
+Qo'shish | Добавить | Add
+Yangi tovar | Новый товар | New product
+Import | Импорт | Import
+Tovarlarni import qilish | Импорт товаров | Import products
+Qidirish… | Поиск… | Search…
+Barcha toifalar | Все категории | All categories
+Kam qolgan | Мало осталось | Low stock
+Tugagan | Закончился | Out of stock
+Marja | Маржа | Margin
+Qoldiq | Остаток | Stock
+Qoldiqni tuzatish | Исправить остаток | Adjust stock
+Haqiqiy qoldiq (inventarizatsiya) | Фактический остаток (инвентаризация) | Actual stock (stocktaking)
+Hozirgi qoldiq: | Текущий остаток: | Current stock:
+Toifa | Категория | Category
+Toifalar bo'yicha | По категориям | By category
+Toifalar | Категории | Categories
+Birlik | Единица | Unit
+Tannarx (so'm) | Себестоимость (сум) | Cost (UZS)
+Tannarx | Себестоимость | Cost
+Sotuv narxi (so'm) | Цена продажи (сум) | Selling price (UZS)
+Sotuv qiymati | Стоимость продажи | Sales value
+Minimal qoldiq (ogohlantirish) | Минимальный остаток (предупреждение) | Minimum stock (alert)
+Minimal | Минимум | Minimum
+SKU (ichki kod) | SKU (внутренний код) | SKU (internal code)
+Shtrix-kod | Штрих-код | Barcode
+Tovar rasmi (ixtiyoriy) | Фото товара (необязательно) | Product photo (optional)
+Kutilayotgan foyda | Ожидаемая прибыль | Expected profit
+Tovar xillari | Виды товаров | Product types
+birlik | ед. | units
+Sotilmayotgan (60 kun) | Не продаётся (60 дней) | Not selling (60 days)
+Sotilmayotgan tovarlar | Непродаваемые товары | Slow-moving products
+Qiymati | Стоимость | Value
+Tuzatish | Исправить | Adjust
+Kirim (xarid) | Приход (закупка) | Receive (purchase)
+Kirim kanallari | Каналы поступлений | Income channels
+Kirim | Приход | Incoming
+Yangi xarid | Новая закупка | New purchase
+Hali xarid yo'q | Закупок пока нет | No purchases yet
+Qator qo'shish | Добавить строку | Add row
+Qabul qilish | Принять | Receive
+To'langan summa | Оплаченная сумма | Amount paid
+To'langan | Оплачено | Paid
+To'landi | Оплачено | Paid
+To'lov | Оплата | Payment
+Qarz to'lovini qabul qilish | Приём оплаты долга | Accept debt payment
+Yangi mijoz | Новый клиент | New customer
+Yangi yetkazuvchi | Новый поставщик | New supplier
+Ism yoki telefon… | Имя или телефон… | Name or phone…
+Jami xarid | Всего покупок | Total purchases
+Qarzdorlar kim? | Кто должники? | Who are the debtors?
+Qarzdorlik | Дебиторка (нам должны) | Receivables
+Haqdorlik (qarz) | Кредиторка (долг) | Payables (debt)
+Haqdorlik | Кредиторка (мы должны) | Payables
+Biz yetkazuvchilarga qarz | Мы должны поставщикам | We owe suppliers
+Qarz: | Долг: | Debt:
+Qarz | Долг | Debt
+— qarz: | — долг: | — debt:
+Tarix | История | History
+Eslatma matnini nusxalash | Копировать текст напоминания | Copy reminder text
+Joriy qarz: | Текущий долг: | Current debt:
+Amal | Действие | Action
+Izoh | Примечание | Note
+Usul | Способ | Method
+Sana | Дата | Date
+Toifa | Категория | Category
+Ijara | Аренда | Rent
+Ish haqi | Зарплата | Salaries
+Kommunal | Коммунальные | Utilities
+Reklama | Реклама | Advertising
+Transport | Транспорт | Transport
+Boshqa | Другое | Other
+Pul oqimi: kirim, chiqim va balans | Денежный поток: приход, расход и баланс | Cash flow: income, outflow and balance
+Bugungi savdo | Продажи сегодня | Today's sales
+Tushum: | Выручка: | Revenue:
+Tushum | Выручка | Revenue
+Tannarx | Себестоимость | Cost
+Foyda va zarar, eng ko'p sotilgan tovarlar | Прибыль и убытки, самые продаваемые товары | Profit & loss, top-selling products
+Eng ko'p sotilgan tovarlar | Самые продаваемые товары | Top-selling products
+Eng yaxshi mijozlar | Лучшие клиенты | Best customers
+Barcha cheklar, qaytarishlar va nasiyalar | Все чеки, возвраты и продажи в долг | All receipts, returns and credit sales
+Chek raqami yoki mijoz… | Номер чека или клиент… | Receipt number or customer…
+Dastlabki 200 ta sotuv ko'rsatilmoqda — CSV da hammasi. Saqlangan cheklar doim pastda. | Показаны первые 200 продаж — всё в CSV. Сохранённые чеки всегда внизу. | First 200 sales shown — everything is in CSV. Saved receipts stay at the bottom.
+Tovarlar | Товары | Products
+Savdosiga qarab tovarlar: eng yaxshilari va sotilmayotganlari | Товары по продажам: лучшие и непродаваемые | Products by sales: best and slow-moving
+Saralash: | Сортировка: | Sort by:
+Soni | Кол-во | Qty
+Sotilgan | Продано | Sold
+Ulushi | Доля | Share
+Sinf | Класс | Class
+A — tushumning 80% ini beradigan asosiy tovarlar, B — keyingi 15%, C — qolgani | A — основные товары, дающие 80% выручки, B — следующие 15%, C — остальные | A — core products giving 80% of revenue, B — next 15%, C — the rest
+omborda yotibdi, bu davrda sotilmagan | лежат на складе, в этом периоде не продавались | in stock, not sold in this period
+Muzlagan pul (tannarx) | Замороженные деньги (себестоимость) | Frozen money (cost)
+Bu davrda savdo yo'q | В этом периоде продаж нет | No sales in this period
+Hammasi sotilyapti ✓ | Всё продаётся ✓ | Everything is selling ✓
+Savdo dinamikasi, vaqt bo'yicha tahlil va to'lov usullari | Динамика продаж, анализ по времени и способам оплаты | Sales trend, time analysis and payment methods
+Kunlik savdo | Продажи по дням | Daily sales
+Hafta kunlari bo'yicha | По дням недели | By weekday
+Soatlar bo'yicha (savdo faolligi) | По часам (активность продаж) | By hour (sales activity)
+Xulosa | Вывод | Summary
+O'rtacha chek | Средний чек | Average receipt
+Eng yaxshi kun: | Лучший день: | Best day:
+Eng gavjum soat: | Самый загруженный час: | Busiest hour:
+Eng ko'p tushum bergan toifa: | Категория с наибольшей выручкой: | Top-earning category:
+Bu davrda savdo yo'q. | В этом периоде продаж нет. | No sales in this period.
+Mijoz tanlangan savdo yo'q | Нет продаж с выбранным клиентом | No sales with a selected customer
+7 kun | 7 дней | 7 days
+30 kun | 30 дней | 30 days
+90 kun | 90 дней | 90 days
+Yil | Год | Year
+Hafta | Неделя | Week
+Oy | Месяц | Month
+Do'kon ma'lumotlari, valyuta kursi va zaxira nusxa | Данные магазина, курс валюты и резервные копии | Store details, exchange rate and backups
+Do'kon ma'lumotlari | Данные магазина | Store details
+Do'kon nomi | Название магазина | Store name
+Dollar kursi (so'm) | Курс доллара (сум) | Dollar rate (UZS)
+Chek pastki yozuvi | Подпись внизу чека | Receipt footer text
+Ma'lumotlar shu brauzerda saqlanadi. Boshqa qurilmaga ko'chirish uchun zaxira nusxa oling. | Данные хранятся в этом браузере. Для переноса на другое устройство сделайте резервную копию. | Data is stored in this browser. Make a backup to move it to another device.
+Ma'lumotlar | Данные | Data
+Zaxira nusxa | Резервная копия | Backup
+Zaxira nusxadan tiklash | Восстановление из резервной копии | Restore from backup
+Zaxira JSON matnini shu yerga qo'ying: | Вставьте сюда JSON резервной копии: | Paste the backup JSON here:
+Avto-zaxiradan tiklash | Восстановить из автокопии | Restore from auto-backup
+Tiklash | Восстановить | Restore
+Har kuni avtomatik zaxira nusxa olinadi (oxirgi 2 kun). Saqlash: IndexedDB (katta hajm). | Резервная копия делается автоматически каждый день (последние 2 дня). Хранение: IndexedDB. | A backup is made automatically every day (last 2 days). Storage: IndexedDB.
+Demo ma'lumotlar | Демо-данные | Demo data
+Hozir namunaviy ma'lumotlar bilan ishlayapsiz. | Сейчас вы работаете с демо-данными. | You are working with sample data.
+Sizning ma'lumotlaringiz. | Ваши данные. | Your data.
+Hammasini tozalash (yangi boshlash) | Очистить всё (начать заново) | Clear everything (start fresh)
+Demo qaytarish | Вернуть демо | Restore demo
+Kirish kodi (PIN) | Код входа (PIN) | Access code (PIN)
+Kirish kodi qo'yilgan: ilova ochilganda shu kod so'raladi. | Код входа установлен: при открытии приложения он запрашивается. | Access code is set: it is asked when the app opens.
+Kod qo'ymasangiz, ilova «Kirish» tugmasi bilan ochiladi. Kod 4–6 ta raqam, faqat shu qurilmada saqlanadi. | Без кода приложение открывается кнопкой «Войти». Код — 4–6 цифр, хранится только на этом устройстве. | Without a code the app opens with the “Enter” button. The code is 4–6 digits and stays on this device.
+Joriy kod | Текущий код | Current code
+Yangi kod (4–6 raqam) | Новый код (4–6 цифр) | New code (4–6 digits)
+Kirish kodi saqlandi ✓ | Код входа сохранён ✓ | Access code saved ✓
+Kirish kodi olib tashlandi | Код входа удалён | Access code removed
+Kirish kodi | Код входа | Access code
+Kirish | Войти | Enter
+Til va yozuv | Язык и письменность | Language & script
+Ilova tilini tanlang. O'zbek tili uchun lotin yoki kirill yozuvi mavjud. | Выберите язык приложения. Для узбекского доступна латиница или кириллица. | Choose the app language. Uzbek is available in Latin or Cyrillic script.
+Server (bulut) | Сервер (облако) | Server (cloud)
+Ulangan: | Подключено: | Connected:
+Oxirgi sinxron: | Последняя синхронизация: | Last sync:
+holat: | статус: | status:
+Hozir sinxronlash | Синхронизировать сейчас | Sync now
+Uzish | Отключить | Disconnect
+Hozir ma'lumot faqat shu qurilmada. Sizga berilgan kodni kiriting — savdolar avtomatik serverga yuboriladi. | Сейчас данные только на этом устройстве. Введите выданный вам код — продажи будут автоматически отправляться на сервер. | Data is only on this device now. Enter the code you were given — sales will be sent to the server automatically.
+Ulanish kodi yoki havola | Код подключения или ссылка | Connection code or link
+Ulash | Подключить | Connect
+Ulanish | Подключиться | Connect
+Do'kon kaliti (kod yoki havola) | Ключ магазина (код или ссылка) | Store key (code or link)
+Savol, xatolik yoki taklif bo'lsa bog'laning: | По вопросам, ошибкам или предложениям свяжитесь: | For questions, errors or suggestions contact:
+Emailni nusxalash | Копировать email | Copy email
+Telegram: | Telegram: | Telegram:
+Email: | Email: | Email:
+Murakkab savol bo'lsa: | Если вопрос сложный: | For complex questions:
+Savolingizni yozing… | Напишите ваш вопрос… | Type your question…
+Qanday sotaman? | Как продавать? | How do I sell?
+Skidka qanday qo'yiladi? | Как поставить скидку? | How do I apply a discount?
+Telefonga o'rnatish | Установка на телефон | Install on phone
+Salom! Men SarHisob yordamchisiman. Ilova qanday ishlashini tushuntiraman va do'koningiz ma'lumotlari (savdo, foyda, qoldiq, qarz) bo'yicha savollarga javob beraman. | Здравствуйте! Я помощник SarHisob. Объясню, как работает приложение, и отвечу на вопросы о данных вашего магазина (продажи, прибыль, остатки, долги). | Hello! I'm the SarHisob assistant. I explain how the app works and answer questions about your store data (sales, profit, stock, debts).
+Xaridor qo'shish | Добавить покупателя | Add customer
+Xaridorning ismi yoki do'kon nomi * | Имя покупателя или название магазина * | Customer name or store name *
+Xaridor saqlandi ✓ | Покупатель сохранён ✓ | Customer saved ✓
+Savdo amalga oshirildi ✓ | Продажа выполнена ✓ | Sale completed ✓
+Saqlandi — «Savdolar tarixi»da ko'rinadi (sotilmaguncha pastda turadi) | Сохранено — видно в «Истории продаж» (до продажи остаётся внизу) | Saved — visible in “Sales history” (stays at the bottom until sold)
+Nomini kiriting | Введите название | Enter a name
+Nusxalandi ✓ | Скопировано ✓ | Copied ✓
+Chek nusxalandi ✓ | Чек скопирован ✓ | Receipt copied ✓
+Yuklab olinmoqda… | Скачивание… | Downloading…
+Qaytarildi | Возвращено | Returned
+Qoldiq tuzatildi ✓ | Остаток исправлен ✓ | Stock adjusted ✓
+Tovar omborga qabul qilindi ✓ | Товар принят на склад ✓ | Goods received into stock ✓
+Ha, o'chirish | Да, удалить | Yes, delete
+Ha, tozalash | Да, очистить | Yes, clear
+Ha, qaytarish | Да, вернуть | Yes, return
+Ha, sotish | Да, продать | Yes, sell
+Ha, uzish | Да, отключить | Yes, disconnect
+Ha, tiklash | Да, восстановить | Yes, restore
+Ha, almashtirish | Да, заменить | Yes, replace
+Kutilmagan xatolik | Непредвиденная ошибка | Unexpected error
+Bosh sahifaga qaytish | Вернуться на главную | Back to home
+Hech narsa topilmadi | Ничего не найдено | Nothing found
+Kattalashtirish | Увеличить | Enlarge
+Yaxshi | Хорошо | OK
+Yangilash | Обновить | Refresh
+Yan | Янв | Jan
+Fev | Фев | Feb
+Mar | Мар | Mar
+Apr | Апр | Apr
+May | Май | May
+Iyn | Июн | Jun
+Iyl | Июл | Jul
+Avg | Авг | Aug
+Sen | Сен | Sep
+Okt | Окт | Oct
+Noy | Ноя | Nov
+Dek | Дек | Dec
+Dushanba | Понедельник | Monday
+Seshanba | Вторник | Tuesday
+Chorshanba | Среда | Wednesday
+Payshanba | Четверг | Thursday
+Juma | Пятница | Friday
+Shanba | Суббота | Saturday
+Yakshanba | Воскресенье | Sunday
+Du | Пн | Mon
+Se | Вт | Tue
+Cho | Ср | Wed
+Pa | Чт | Thu
+Ju | Пт | Fri
+Sha | Сб | Sat
+Ya | Вс | Sun
+so'm | сум | UZS
+dona | шт. | pcs
+kg | кг | kg
+litr | л | l
+qop | мешок | bag
+metr | м | m
+quti | коробка | box
+ta | шт. | pcs
+(Excel dan nusxalab qo'ying — tab yoki ; bilan ajratilgan) | (скопируйте из Excel — разделители: табуляция или ;) | (copy from Excel — separated by tab or ;)
+Har qatorga bitta tovar: | По одному товару в строке: | One product per line:
+nomi; narx; tannarx; soni; toifa | название; цена; себестоимость; кол-во; категория | name; price; cost; qty; category
+Qarzga ta'sir | Влияние на долг | Effect on debt
+Tarix yo'q | Истории нет | No history
+Savdo | Продажа | Sale
+Namuna allaqachon qo'shilgan | Образец уже добавлен | Sample already added
+Joriy kodni to'g'ri kiriting | Введите правильный текущий код | Enter the correct current code
+Joriy kod noto'g'ri | Текущий код неверный | Current code is incorrect
+Kod 4–6 ta raqamdan iborat bo'lsin | Код должен состоять из 4–6 цифр | The code must be 4–6 digits
+Avto-zaxira topilmadi | Автокопия не найдена | Auto-backup not found
+Nusxalab bo'lmadi | Не удалось скопировать | Could not copy
+Internet yo'q | Нет интернета | No internet
+Sinxronlandi ✓ | Синхронизировано ✓ | Synced ✓
+Kod noto'g'ri | Неверный код | Wrong code
+Kodni kiriting | Введите код | Enter the code
+Ulanmoqda… | Подключение… | Connecting…
+Kod noto'g'ri yoki do'kon o'chirilgan | Код неверный или магазин отключён | The code is wrong or the store is disabled
+Serverga ulanib bo'lmadi. Internetni tekshiring. | Не удалось подключиться к серверу. Проверьте интернет. | Could not connect to the server. Check your internet.
+Ulandi ✓ | Подключено ✓ | Connected ✓
+Do'kon serverdan uziladi (ma'lumot shu qurilmada qoladi). Davom etasizmi? | Магазин будет отключён от сервера (данные останутся на этом устройстве). Продолжить? | The store will be disconnected from the server (data stays on this device). Continue?
+Barcha tovar, savdo va mijozlar o'chiriladi. Davom etasizmi? | Все товары, продажи и клиенты будут удалены. Продолжить? | All products, sales and customers will be deleted. Continue?
+Saqlangan chek o'chirilsinmi? | Удалить сохранённый чек? | Delete the saved receipt?
+O'chirilsinmi? | Удалить? | Delete it?
+Joriy savat | Текущая корзина | Current cart
+Tovar yo'q | Нет товара | No product
+Chek | Чек | Receipt
+Eslatma | Напоминание | Reminder
+Muhim | Важно | Important
+Ogohlantirish | Предупреждение | Warning
+Hisobot | Отчёт | Report
+Xatolik | Ошибка | Error
+Saqlash: | Сохранение: | Storage:
+ta elektronika qo'shildi ✓ | ед. электроники добавлено ✓ | electronics items added ✓
+ta tovar qo'shildi | товаров добавлено | products added
+Namuna faylini yuklab bo'lmadi: | Не удалось загрузить файл образца: | Could not load the sample file:
+Yuklab bo'lmadi: | Не удалось скачать: | Could not download:
+Do'kon yaratildi ✓ | Магазин создан ✓ | Store created ✓`;
+const DM={ru:{},en:{}};let KEYS=[];
+DICT_SRC.split('\n').forEach(l=>{const p=l.split(' | ');if(p.length<3)return;const k=p[0].trim();if(!k)return;DM.ru[k]=p[1].trim();DM.en[k]=p[2].trim();KEYS.push(k)});
+KEYS=[...new Set(KEYS)].sort((a,b)=>b.length-a.length);
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let RE,RE1,LB=true;
+try{const alt=KEYS.map(escRe).join('|');RE=new RegExp('(?<![\\p{L}\\p{N}_])(?:'+alt+')(?![\\p{L}\\p{N}_])','gu');RE1=new RegExp(RE.source,'u')}
+catch(e){LB=false;const alt=KEYS.map(escRe).join('|');RE=new RegExp('(^|[^\\p{L}\\p{N}_])('+alt+')(?![\\p{L}\\p{N}_])','gu');RE1=new RegExp(RE.source,'u')}
+const U2C_DI=[["o'","ў"],["g'","ғ"],["sh","ш"],["ch","ч"],["yo","ё"],["yu","ю"],["ya","я"],["ye","е"]],U2C_1={a:'а',b:'б',d:'д',e:'е',f:'ф',g:'г',h:'ҳ',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'қ',r:'р',s:'с',t:'т',u:'у',v:'в',x:'х',y:'й',z:'з',"'":'ъ'};
+function uz2c(str){str=String(str).replace(/[ʻʼ’‘`´]/g,"'");let out='',i=0;
+  while(i<str.length){if(/[Ff]/.test(str[i])&&/\d/.test(str[i+1]||'')&&(i===0||!/[A-Za-z]/.test(str[i-1]))){out+=str[i];i++;continue}const two=str.substr(i,2),lo=two.toLowerCase();const hit=U2C_DI.find(p=>p[0]===lo);
+    if(hit){const up0=two[0]!==two[0].toLowerCase(),up1=two[1]!==two[1].toLowerCase();let c=hit[1];out+=up0?(up1?c.toUpperCase():c[0].toUpperCase()+c.slice(1)):c;i+=2;continue}
+    const ch=str[i],l=ch.toLowerCase();
+    if(U2C_1[l]!==undefined){let c=U2C_1[l];if(l==='e'&&(i===0||!/[A-Za-z']/.test(str[i-1])))c='э';out+=ch!==l?c.toUpperCase():c}else out+=ch;i++}
+  return out}
+function uz2cHtml(h){return String(h).replace(/(<[^>]+>)|([^<]+)/g,(m,tag,txt)=>tag?tag:uz2c(txt))}
+function trStr(s,l){l=l||LANG.cur;if(l==='uz'||!s)return s;s=String(s);
+  if(l==='uzc')return RE1.test(s)?uz2c(s):s;
+  const d=DM[l];return LB?s.replace(RE,m=>d[m]??m):s.replace(RE,(m,pre,k)=>pre+(d[k]??k))}
+const SKIPT=/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/;
+function trTextNode(n){const pt=n.parentElement;if(!pt||SKIPT.test(pt.tagName)||pt.closest('[data-nolang]'))return;const v=n.nodeValue;const src=(n.__o!==undefined&&v===n.__out)?n.__o:v;const out=trStr(src);n.__o=src;n.__out=out;if(out!==v)n.nodeValue=out}
+function trAttrs(el){if(!el.hasAttribute||el.closest('[data-nolang]'))return;['placeholder','title'].forEach(a=>{if(!el.hasAttribute(a))return;const v=el.getAttribute(a);el.__a=el.__a||{};const r=el.__a[a];const src=(r&&v===r.out)?r.o:v;const out=trStr(src);el.__a[a]={o:src,out};if(out!==v)el.setAttribute(a,out)})}
+function trTree(root){if(!root)return;if(root.nodeType===3){trTextNode(root);return}if(root.nodeType!==1)return;trAttrs(root);root.querySelectorAll('[placeholder],[title]').forEach(trAttrs);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trTextNode(n)}
+const MOPT={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']};
+const mo=new MutationObserver(ms=>{if(LANG.cur==='uz')return;mo.disconnect();try{ms.forEach(m=>{if(m.type==='childList')m.addedNodes.forEach(trTree);else if(m.type==='characterData')trTextNode(m.target);else if(m.type==='attributes')trAttrs(m.target)})}finally{mo.observe(document.body,MOPT)}});
+function applyLang(l){LANG.cur=l||'uz';document.documentElement.lang={uz:'uz',uzc:'uz-Cyrl',ru:'ru',en:'en'}[LANG.cur];mo.disconnect();try{trTree(document.body);document.title='SarHisob — '+trStr('Sotuvchi paneli')}finally{mo.observe(document.body,MOPT)}}
+const tr=s=>trStr(s);
+function langCard(){return `<div class="card" style="margin-top:16px"><h3>${ic('cog')}Til va yozuv</h3><p class="mut" style="margin-bottom:12px">Ilova tilini tanlang. O'zbek tili uchun lotin yoki kirill yozuvi mavjud.</p><div class="row w">${LANGS.map(([k,t])=>`<button class="btn ${LANG.cur===k?'p':''}" data-act="setlang" data-l="${k}" data-nolang>${t}</button>`).join('')}</div></div>`}
+
+/* ============ xaridor qo'shish ============ */
+function quickCust(){modal("Xaridor qo'shish",`<div class="fg"><div class="full"><label class="f">Xaridorning ismi yoki do'kon nomi *</label><input id="qc_n" autofocus></div><div><label class="f">Telefon</label><input id="qc_p" placeholder="+998 "></div><div><label class="f">Manzil</label><input id="qc_a"></div></div>`,`<button class="btn" data-act="close">Bekor qilish</button><button class="btn p" data-act="saveqc">Saqlash</button>`)}
+function saveQuickCust(){const n=val('qc_n').trim();if(!n){toast('Nomini kiriting','bad');return}const c={id:uid(),name:n,phone:val('qc_p').trim(),address:val('qc_a').trim()};S.customers.push(c);cart.customerId=c.id;save();closeModal();toast('Xaridor saqlandi ✓','ok');cartRender()}
+
+/* ============ chekni yuklab olish: PDF / rasm ============ */
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function receiptCanvas(s){
+  const st=S.settings,c=custById(s.customerId),D=s.discount||0,gross=sum(s.items,i=>i.qty*i.price),sub=s.total+D,pct=sub?D/sub*100:0,pt=(+pct.toFixed(1))+'%',t=x=>trStr(x);
+  const W=1500,PAD=60,TW=W-2*PAD,rowH=62,thH=46;try{await document.fonts.load('800 40px Poppins')}catch(e){}
+  const cols=[['№',62],['Nomi',0],['Soni',104],['Narx',156],['Summa',176],['%',72],['Narx',156],['Summa',180]];cols[1][1]=TW-cols.reduce((a,x)=>a+x[1],0);
+  const xs=[];let ax=PAD;cols.forEach(cc=>{xs.push(ax);ax+=cc[1]});xs.push(ax);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=1500+s.items.length*rowH;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.textBaseline='middle';
+  const F=(w,px,fam)=>`${w} ${px}px ${fam||'Arial, Helvetica, sans-serif'}`;const put=(txt,x,y,o={})=>{g.font=o.font||F('normal',26);g.fillStyle=o.color||'#111';g.textAlign=o.align||'left';g.fillText(txt,x,y)};
+  const fit=(txt,maxW)=>{g.font=F('normal',24);if(g.measureText(txt).width<=maxW)return txt;while(txt.length>1&&g.measureText(txt+'…').width>maxW)txt=txt.slice(0,-1);return txt+'…'};
+  let y=PAD;const lg=await loadImg(LOGO);if(lg){const h=150,w=lg.width*h/lg.height;g.drawImage(lg,(W-w)/2,y,w,h)}y+=196;
+  put(st.company,W/2,y,{font:F('bold',32),align:'center',color:'#444'});y+=42;put(st.address+' · '+t('Tel:')+' '+st.phone,W/2,y,{font:F('normal',24),align:'center',color:'#444'});y+=64;
+  put(t('HISOB-FAKTURA')+' № '+String(s.no).padStart(6,'0'),W/2,y,{font:F('bold',38),align:'center'});y+=44;put(dt(s.date),W/2,y,{font:F('normal',24),align:'center',color:'#444'});y+=56;
+  if(D>0){g.save();g.translate(W-PAD-110,PAD+60);g.rotate(.1);g.strokeStyle='#d97706';g.lineWidth=4;g.strokeRect(-100,-44,200,88);put(t('SKIDKA'),0,-14,{font:F('800',24),align:'center',color:'#d97706'});put('−'+pt,0,18,{font:F('800',24),align:'center',color:'#d97706'});g.restore()}
+  [[t('Mijoz')+':',c?c.name:t('Oddiy xaridor')],[t('Tel:'),c?c.phone:''],[t('Manzil:'),c?c.address:'']].forEach(([k,v])=>{put(k,PAD,y,{font:F('bold',26)});put(fit(v||'',560),PAD+150,y,{font:F('normal',26)});g.strokeStyle='#444';g.lineWidth=2;g.beginPath();g.moveTo(PAD,y+22);g.lineTo(PAD+620,y+22);g.stroke();y+=50});y+=24;
+  const top=y;g.lineWidth=2;g.strokeStyle='#222';
+  const cell=(i,y0,h,txt,o={})=>{const x0=xs[i],w=xs[i+1]-xs[i];if(o.fill){g.fillStyle=o.fill;g.fillRect(x0,y0,w,h)}g.strokeRect(x0,y0,w,h);if(txt!==undefined)put(txt,o.align==='right'?x0+w-12:o.align==='left'?x0+12:x0+w/2,y0+h/2,{font:o.font||F('normal',24),align:o.align||'center',color:o.color})};
+  [0,1,2,3,4].forEach(i=>cell(i,top,thH*2,t(cols[i][0]),{fill:'#f1f2f7',font:F('bold',24)}));
+  g.fillStyle='#f1f2f7';g.fillRect(xs[5],top,xs[8]-xs[5],thH);g.strokeRect(xs[5],top,xs[8]-xs[5],thH);put(t('Skidka'),(xs[5]+xs[8])/2,top+thH/2,{font:F('bold',24),align:'center'});
+  [5,6,7].forEach(i=>cell(i,top+thH,thH,t(cols[i][0]),{fill:'#f1f2f7',font:F('bold',24)}));y=top+thH*2;
+  for(let n=0;n<s.items.length;n++){const i=s.items[n],p=prodById(i.pid);cell(0,y,rowH,String(n+1));cell(1,y,rowH,undefined);
+    const im=p&&p.img?await loadImg(p.img):null;if(im)g.drawImage(im,xs[1]+10,y+9,44,44);else{g.font=F('normal',30,'"Apple Color Emoji","Segoe UI Emoji",sans-serif');g.textAlign='left';g.fillStyle='#111';g.fillText(CE[p&&p.category]||'📦',xs[1]+12,y+rowH/2)}
+    put(fit(i.name,cols[1][1]-80),xs[1]+66,y+rowH/2,{font:F('normal',24)});
+    cell(2,y,rowH,String(i.qty));cell(3,y,rowH,fmt(i.price),{align:'right'});cell(4,y,rowH,fmt(i.qty*i.price),{align:'right'});
+    if(i.disc>0){cell(5,y,rowH,String(+i.disc));cell(6,y,rowH,fmt(i.price*(1-i.disc/100)),{align:'right'});cell(7,y,rowH,fmt(lnet(i)),{align:'right',font:F('bold',24)})}else[5,6,7].forEach(k=>cell(k,y,rowH,undefined));y+=rowH}
+  const fh=64,fill='#f7f7fb';g.fillStyle=fill;g.fillRect(xs[0],y,xs[8]-xs[0],fh);[0,1,2,3,4,5,6,7].forEach(k=>g.strokeRect(xs[k],y,xs[k+1]-xs[k],fh));
+  put(t('Jami:'),xs[4]-14,y+fh/2,{font:F('bold',26),align:'right'});put(fmt(gross),xs[5]-12,y+fh/2,{font:F('bold',26),align:'right'});if(D>0)put(pt,(xs[5]+xs[6])/2,y+fh/2,{font:F('bold',24),align:'center'});put(fmt(s.total),xs[8]-12,y+fh/2,{font:F('800',28),align:'right'});y+=fh+46;
+  if(s.total>s.paid){put(t('Qarz:')+' '+fmt(s.total-s.paid)+' '+t("so'm"),xs[8],y,{font:F('bold',30),align:'right',color:'#b45309'});y+=56}
+  y+=40;put(t('Topshirdim:'),PAD,y,{font:F('normal',26),color:'#333'});g.strokeStyle='#333';g.beginPath();g.moveTo(PAD+190,y+16);g.lineTo(PAD+520,y+16);g.stroke();
+  put(t('Qabul qildim:'),W-PAD-380,y,{font:F('normal',26),color:'#333',align:'right'});g.beginPath();g.moveTo(W-PAD-360,y+16);g.lineTo(W-PAD,y+16);g.stroke();y+=100;
+  put(t(st.footer||'Xaridingiz uchun rahmat!'),W/2,y,{font:F('800',44,'Poppins, Arial, sans-serif'),align:'center',color:'#0b1437'});y+=PAD+40;
+  const out=document.createElement('canvas');out.width=W;out.height=y;out.getContext('2d').drawImage(cv,0,0);return out}
+function pdfFromJpeg(u8,w,h){const pw=595,ih=Math.round(pw*h/w),ph=Math.max(842,ih);const enc=s=>new TextEncoder().encode(s),parts=[],offs=[];let off=0;const push=b=>{parts.push(b);off+=b.length};
+  push(enc('%PDF-1.4\n'));offs[1]=off;push(enc('1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n'));offs[2]=off;push(enc('2 0 obj\n<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n'));
+  offs[3]=off;push(enc(`3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>\nendobj\n`));
+  offs[4]=off;push(enc(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${u8.length}>>\nstream\n`));push(u8);push(enc('\nendstream\nendobj\n'));
+  const cs=`q ${pw} 0 0 ${ih} 0 ${ph-ih} cm /Im0 Do Q`;offs[5]=off;push(enc(`5 0 obj\n<</Length ${cs.length}>>\nstream\n${cs}\nendstream\nendobj\n`));
+  const xr=off;let x='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<=5;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';push(enc(x+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`));return new Blob(parts,{type:'application/pdf'})}
+async function saveBlob(name,blob){try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename:name,data:blob});return}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
+async function dlReceipt(id,kind){const s=S.sales.find(x=>x.id===id);if(!s)return;const pop=$('#dlpop');if(pop)pop.classList.remove('open');
+  try{toast('Yuklab olinmoqda…');const cv=await receiptCanvas(s),name='chek-'+String(s.no).padStart(6,'0');
+    if(kind==='img'){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));await saveBlob(name+'.png',blob)}
+    else{const url=cv.toDataURL('image/jpeg',.93),bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);await saveBlob(name+'.pdf',pdfFromJpeg(u8,cv.width,cv.height))}}
+  catch(e){toast("Yuklab bo'lmadi: "+(e.message||e),'bad')}}
+const dlBlock=id=>`<span style="position:relative;display:inline-block"><button class="btn" data-act="dlmenu">${ic('download')}Yuklab olish</button><span class="dlpop" id="dlpop"><button class="btn sm" data-act="dlpdf" data-id="${id}">PDF</button><button class="btn sm" data-act="dlimg" data-id="${id}">Rasm</button></span></span>`;
 
 /* ============ cloud sync ============ */
 const CLOUD={url:'https://xsxmpsvjcjaqzxufvbtr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzeG1wc3ZqY2phcXp4dWZ2YnRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNTIyMDMsImV4cCI6MjExMzkyODIwM30.rVOtiyjrDRruJN5BuqdO_by8McGKEwK8jGwI3jRCzhA'},APP_VER='1.2.0';
@@ -1021,6 +1556,7 @@ await load();
 $('#hi').innerHTML=ic('help');$('#aiBtn').innerHTML=ic('sparkle');$('#aiIc').innerHTML=ic('sparkle');$('#aiX').innerHTML=ic('x');$('#aiS').innerHTML=ic('send');$('#lgImg').src=LOGO;$('#loi').innerHTML=ic('undo');$('#si').innerHTML=ic('search');$('#pi').innerHTML=ic('plus');$('#burger').innerHTML=ic('menu');
 $('#scrim').addEventListener('click',()=>A.menu());
 $('#logoImg').src=LOGO;applyTheme();page=PAGES.find(p=>p[0]===location.hash.slice(1))?location.hash.slice(1):'dashboard';render();setSync(connected()?'busy':'off');showGate();
+applyLang(S.settings.lang||'uz');
 const qk=new URLSearchParams(location.search).get('k');
 if(qk){history.replaceState(null,'',location.pathname+location.hash);try{$('#connCode').value=qk;$('#gEnter').style.display='none';$('#gConn').style.display='block';$('#connMsg').style.color='#cde';$('#connMsg').textContent='Ulanmoqda…';await connectShop(qk);enterApp()}catch(e){$('#connMsg').textContent=/fetch|Failed|network|abort/i.test(String(e&&e.message))?"Serverga ulanib bo'lmadi. Internetni tekshiring.":String(e.message||e)}}
 else if(connected()&&sessionStorage.getItem('sh_in')==='1')enterApp();
