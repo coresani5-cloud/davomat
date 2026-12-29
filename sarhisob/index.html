@@ -285,8 +285,8 @@ body.in #aiBtn{display:grid}
   #cartFab.show{display:flex;position:fixed;left:12px;right:76px;bottom:80px;z-index:58;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:14px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 10px 26px rgba(22,163,74,.4)}
   .toasts{bottom:150px}#pu_rows .row{flex-wrap:wrap}
 }
-@page{size:A4;margin:0}
-@media print{body *{visibility:hidden}.inv,.inv *{visibility:visible}.inv{position:fixed;left:0;top:0;width:100%;border:0;border-radius:0;padding:14mm;box-sizing:border-box}}
+@page{size:210mm 297mm;margin:0}
+@media print{html,body{width:210mm;margin:0;background:#fff}body *{visibility:hidden}.inv,.inv *{visibility:visible}.inv{position:absolute;left:0;top:0;width:210mm;max-width:210mm;min-height:0;border:0;border-radius:0;box-shadow:none;margin:0;padding:12mm 14mm;box-sizing:border-box}}
 </style>
 </head>
 <body>
