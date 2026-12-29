@@ -168,7 +168,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .zph{font-size:150px;background:#fff;border-radius:22px;padding:26px 40px;line-height:1}.zcap{color:#fff;font-weight:700;margin-top:14px;font-size:16px;text-align:center}
 .th[data-act]{cursor:zoom-in}
 .nmc{display:flex;align-items:center;gap:8px;min-width:0}
-.paper.inv{padding:14px;display:block;border-radius:12px;color:#111}
+.modal .paper.inv{aspect-ratio:210/297;max-width:620px;margin:0 auto;box-sizing:border-box}.paper.inv{padding:14px;display:block;border-radius:12px;color:#111}
 .paper .itw{margin-top:14px;min-height:300px}
 .paper .itw table{border:1px solid #222}
 .paper .cgrid{display:grid;grid-template-columns:1.2fr 1fr 1.4fr;gap:16px;align-items:end}
@@ -285,8 +285,8 @@ body.in #aiBtn{display:grid}
   #cartFab.show{display:flex;position:fixed;left:12px;right:76px;bottom:80px;z-index:58;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:14px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 10px 26px rgba(22,163,74,.4)}
   .toasts{bottom:150px}#pu_rows .row{flex-wrap:wrap}
 }
-@page{size:210mm 297mm;margin:0}
-@media print{html,body{width:210mm;margin:0;background:#fff}body *{visibility:hidden}.inv,.inv *{visibility:visible}.inv{position:absolute;left:0;top:0;width:210mm;max-width:210mm;min-height:0;border:0;border-radius:0;box-shadow:none;margin:0;padding:12mm 14mm;box-sizing:border-box}}
+@page{size:A4 portrait;margin:0}
+@media print{html,body{width:210mm;height:297mm;margin:0;background:#fff}body *{visibility:hidden}.inv,.inv *{visibility:visible}.inv{position:absolute;left:0;top:0;width:210mm;max-width:210mm;min-height:0;border:0;border-radius:0;box-shadow:none;margin:0;padding:12mm 14mm;box-sizing:border-box}}
 </style>
 </head>
 <body>
@@ -1572,7 +1572,7 @@ async function receiptCanvas(s){
   y+=40;put(t('Topshirdim:'),PAD,y,{font:F('normal',26),color:'#333'});g.strokeStyle='#333';g.beginPath();g.moveTo(PAD+190,y+16);g.lineTo(PAD+520,y+16);g.stroke();
   put(t('Qabul qildim:'),W-PAD-380,y,{font:F('normal',26),color:'#333',align:'right'});g.beginPath();g.moveTo(W-PAD-360,y+16);g.lineTo(W-PAD,y+16);g.stroke();y+=100;
   put(t(st.footer||'Xaridingiz uchun rahmat!'),W/2,y,{font:F('800',44,'Poppins, Arial, sans-serif'),align:'center',color:'#0b1437'});y+=PAD+40;
-  const out=document.createElement('canvas');out.width=W;out.height=y;out.getContext('2d').drawImage(cv,0,0);return out}
+  const out=document.createElement('canvas');out.width=W;out.height=Math.max(y,Math.round(W*297/210));const og=out.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,W,out.height);og.drawImage(cv,0,0);return out}
 function pdfFromJpeg(u8,w,h){const pw=595,ih=Math.round(pw*h/w),ph=Math.max(842,ih);const enc=s=>new TextEncoder().encode(s),parts=[],offs=[];let off=0;const push=b=>{parts.push(b);off+=b.length};
   push(enc('%PDF-1.4\n'));offs[1]=off;push(enc('1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n'));offs[2]=off;push(enc('2 0 obj\n<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n'));
   offs[3]=off;push(enc(`3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>\nendobj\n`));
