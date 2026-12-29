@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="SarHisob is a trading and accounting platform in Uzbek, similar to 1C or KSB. It has a dashboard with revenue charts, a fast point-of-sale cashier screen, product and stock management, purchases, customers and suppliers with debt (nasiya) tracking, expenses, reports and settings. Dark navy sidebar with indigo accents, light cards, demo data included.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800&family=Exo+2:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800&family=Exo+2:wght@700&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f5fa;--card:#fff;--ink:#111936;--ink2:#5b6385;--mut:#8b93b3;--line:#e8eaf3;
@@ -224,7 +224,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .inv .tt tr.dis td{color:#b45309;font-weight:700}
 .inv .sg{display:flex;justify-content:space-between;gap:20px;margin-top:26px;color:#333}
 .inv .sg span{border-bottom:1px solid #333;display:inline-block;min-width:150px}
-.inv .ft{text-align:center;margin-top:16px;color:#0b1437;font-family:Poppins,Inter,sans-serif;font-size:21px;font-weight:800;letter-spacing:-.3px}
+.inv .nt{text-align:center;margin-top:14px;color:#333;font-size:11px}.inv .ft{text-align:center;margin-top:6px;color:#0b1437;font-family:'Pacifico',cursive;font-size:21px;font-weight:400}
 @media(max-width:560px){.inv .two{grid-template-columns:1fr}}
 .inv .stamp{position:absolute;right:22px;top:20px;border:2px solid #d97706;color:#d97706;font-weight:800;font-size:12px;padding:3px 8px;border-radius:6px;transform:rotate(6deg);text-align:center;line-height:1.25}
 .inv .ret{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) rotate(-18deg);font-size:46px;font-weight:800;color:rgba(229,72,77,.35);border:5px solid rgba(229,72,77,.35);padding:2px 18px;border-radius:10px;pointer-events:none}
@@ -286,7 +286,7 @@ body.in #aiBtn{display:grid}
   .toasts{bottom:150px}#pu_rows .row{flex-wrap:wrap}
 }
 @page{size:A4 portrait;margin:0}
-@media print{.inv{font-size:10px!important}.inv .lg img{height:46px!important}.inv h2{font-size:13px!important}.inv th,.inv td{padding:2px 5px!important;font-size:9.5px!important}.inv .tt td,.inv tr.ftr td{font-size:10px!important}.inv .ft{font-size:15px!important;margin-top:10px!important}.inv .sg{margin-top:16px!important}.inv .dtl{margin-bottom:8px!important}.inv .thumb,.inv img.th{max-height:18px!important}html,body{width:210mm;height:297mm;margin:0;background:#fff}body *{visibility:hidden}.inv,.inv *{visibility:visible}.inv{position:absolute;left:0;top:0;width:210mm;max-width:210mm;min-height:0;border:0;border-radius:0;box-shadow:none;margin:0;padding:12mm 14mm;box-sizing:border-box}}
+@media print{.inv{font-size:10px!important}.inv .lg img{height:46px!important}.inv h2{font-size:13px!important}.inv th,.inv td{padding:2px 5px!important;font-size:9.5px!important}.inv .tt td,.inv tr.ftr td{font-size:10px!important}.inv .ft{font-size:16px!important;margin-top:4px!important}.inv .sg{margin-top:12px!important}.inv .dtl{margin-bottom:6px!important;margin-top:0!important}.inv h2{margin:4px 0 1px!important}.inv .two{margin-bottom:8px!important;gap:10px!important}.inv .two div.ln{min-height:16px!important;padding:1px 0!important}.inv .nt{font-size:9.5px!important;margin-top:8px!important}.inv .thumb,.inv img.th{max-height:18px!important}html,body{width:210mm;height:297mm;margin:0;background:#fff}body *{visibility:hidden}.inv,.inv *{visibility:visible}.inv{position:absolute;left:0;top:0;width:210mm;max-width:210mm;min-height:0;border:0;border-radius:0;box-shadow:none;margin:0;padding:7mm 12mm;box-sizing:border-box}}
 </style>
 </head>
 <body>
@@ -653,7 +653,7 @@ function showReceipt(id){const s=S.sales.find(x=>x.id===id);if(!s)return;const c
   <div class="two"><div>${ln('Mijoz',esc(c?c.name:'Oddiy xaridor'))}${ln('Tel',esc(c?c.phone:''))}${ln('Manzil',esc(c?c.address:''))}</div>
   <div>${hasDebt?`<table class="tt"><tr class="dis"><td>Qarz:</td><td>${debtTxt}</td></tr></table>`:''}</div></div>
   <table><thead>${head}</thead><tbody>${rowsHtml}${foot}</tbody></table>
-  ${U?`<div class="mut" style="text-align:center;font-size:12px;margin-top:8px">Hisob dollarda: 1 $ = ${fmt(s.rate)} so'm</div>`:''}<div class="sg"><div>Topshirdim: <span></span></div><div>Qabul qildim: <span></span></div></div><div class="ft">${esc(st.footer)}</div></div>`,
+  ${U?`<div class="mut" style="text-align:center;font-size:12px;margin-top:8px">Hisob dollarda: 1 $ = ${fmt(s.rate)} so'm</div>`:''}<div class="sg"><div>Topshirdim: <span></span></div><div>Qabul qildim: <span></span></div></div><div class="nt">${trStr("Hurmatli mijoz, xaridlaringizni e'tibor bilan tekshirib oling. 24 soatdan so'ng biz javob bermaymiz.")}</div><div class="ft">${esc(st.footer)}</div></div>`,
   `${dlBlock(s.id)}${s.status==='saved'?`<button class="btn d" data-act="draftdel" data-id="${s.id}">${ic('trash')}O'chirish</button><button class="btn" data-act="draftopen" data-id="${s.id}">${ic('edit')}Savatga ochish</button><button class="btn g" data-act="draftsell" data-id="${s.id}">${ic('check')}Sotish</button>`:!s.returned?`<button class="btn d" data-act="returnsale" data-id="${s.id}">${ic('undo')}Qaytarish</button>`:''}<button class="btn" data-act="copy" data-t="rcp" data-id="${s.id}">${ic('copy')}Nusxa</button><button class="btn p" data-act="print">${ic('printer')}Chop etish</button>`,'lg')}
 
 /* ---- Products ---- */
@@ -1508,7 +1508,8 @@ Yangi tovar qo'shish | Добавить новый товар | Add new product
 Tovarni tahrirlash | Редактировать товар | Edit product
 Orqaga | Назад | Back
 Kamida bitta tovar va soni kerak | Нужен хотя бы один товар и количество | At least one product and quantity required
-Qarzga olish uchun yetkazuvchini tanlang yoki qo'shing | Для долга выберите или добавьте поставщика | Choose or add a supplier to buy on credit`;
+Qarzga olish uchun yetkazuvchini tanlang yoki qo'shing | Для долга выберите или добавьте поставщика | Choose or add a supplier to buy on credit
+Hurmatli mijoz, xaridlaringizni e'tibor bilan tekshirib oling. 24 soatdan so'ng biz javob bermaymiz. | Уважаемый клиент, внимательно проверьте покупки. Через 24 часа претензии не принимаются. | Dear customer, please check your purchases carefully. After 24 hours we cannot accept claims.`;
 const DM={ru:{},en:{}};let KEYS=[];
 DICT_SRC.split('\n').forEach(l=>{const p=l.split(' | ');if(p.length<3)return;const k=p[0].trim();if(!k)return;DM.ru[k]=p[1].trim();DM.en[k]=p[2].trim();KEYS.push(k)});
 KEYS=[...new Set(KEYS)].sort((a,b)=>b.length-a.length);
@@ -1545,13 +1546,13 @@ function saveQuickCust(){const n=val('qc_n').trim();if(!n){toast('Nomini kiritin
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 async function receiptCanvas(s){
   const st=S.settings,c=custById(s.customerId),D=s.discount||0,gross=sum(s.items,i=>i.qty*i.price),sub=s.total+D,pct=sub?D/sub*100:0,pt=(+pct.toFixed(1))+'%',t=x=>trStr(x),U=s.cur==='USD',nf=v=>U?fmtD(v/s.rate):fmt(v),hasDebt=U?(s.totalC-s.paidC>0.004):s.total>s.paid,debtTxt=U?'$ '+fmtD(s.totalC-s.paidC):fmt(s.total-s.paid)+" so'm";
-  const W=1500,PAD=60,TW=W-2*PAD,rowH=50,thH=38;try{await document.fonts.load('800 40px Poppins')}catch(e){}
+  const W=1500,PAD=60,TW=W-2*PAD,rowH=50,thH=38;try{await document.fonts.load('800 40px Poppins');await document.fonts.load('40px Pacifico')}catch(e){}
   const cols=[['№',62],['Nomi',0],['Soni',104],['Narx',156],['Summa',176],['%',72],['Narx',156],['Summa',180]];cols[1][1]=TW-cols.reduce((a,x)=>a+x[1],0);
   const xs=[];let ax=PAD;cols.forEach(cc=>{xs.push(ax);ax+=cc[1]});xs.push(ax);
   const cv=document.createElement('canvas');cv.width=W;cv.height=1500+s.items.length*rowH;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.textBaseline='middle';
   const F=(w,px,fam)=>`${w} ${px}px ${fam||'Arial, Helvetica, sans-serif'}`;const put=(txt,x,y,o={})=>{g.font=o.font||F('normal',20);g.fillStyle=o.color||'#111';g.textAlign=o.align||'left';g.fillText(txt,x,y)};
   const fit=(txt,maxW)=>{g.font=F('normal',19);if(g.measureText(txt).width<=maxW)return txt;while(txt.length>1&&g.measureText(txt+'…').width>maxW)txt=txt.slice(0,-1);return txt+'…'};
-  let y=PAD;const lg=await loadImg(LOGO);if(lg){const h=110,w=lg.width*h/lg.height;g.drawImage(lg,(W-w)/2,y,w,h)}y+=146;
+  let y=30;const lg=await loadImg(LOGO);if(lg){const h=110,w=lg.width*h/lg.height;g.drawImage(lg,(W-w)/2,y,w,h)}y+=146;
   put(st.company,W/2,y,{font:F('bold',25),align:'center',color:'#444'});y+=42;put(st.address+' · '+t('Tel:')+' '+st.phone,W/2,y,{font:F('normal',19),align:'center',color:'#444'});y+=64;
   put(t('HISOB-FAKTURA')+' № '+String(s.no).padStart(6,'0'),W/2,y,{font:F('bold',30),align:'center'});y+=44;put(dt(s.date),W/2,y,{font:F('normal',19),align:'center',color:'#444'});y+=56;
   if(D>0){g.save();g.translate(W-PAD-110,PAD+60);g.rotate(.1);g.strokeStyle='#d97706';g.lineWidth=4;g.strokeRect(-100,-44,200,88);put(t('SKIDKA'),0,-14,{font:F('800',19),align:'center',color:'#d97706'});put('−'+pt,0,18,{font:F('800',19),align:'center',color:'#d97706'});g.restore()}
@@ -1570,8 +1571,8 @@ async function receiptCanvas(s){
   put(t('Jami:'),xs[4]-14,y+fh/2,{font:F('bold',20),align:'right'});put(nf(gross),xs[5]-12,y+fh/2,{font:F('bold',20),align:'right'});if(D>0)put(pt,(xs[5]+xs[6])/2,y+fh/2,{font:F('bold',19),align:'center'});put(nf(s.total),xs[8]-12,y+fh/2,{font:F('800',22),align:'right'});y+=fh+46;
   if(hasDebt){put(t('Qarz:')+' '+t(debtTxt),xs[8],y,{font:F('bold',23),align:'right',color:'#b45309'});y+=56}
   y+=40;put(t('Topshirdim:'),PAD,y,{font:F('normal',20),color:'#333'});g.strokeStyle='#333';g.beginPath();g.moveTo(PAD+190,y+16);g.lineTo(PAD+520,y+16);g.stroke();
-  put(t('Qabul qildim:'),W-PAD-380,y,{font:F('normal',20),color:'#333',align:'right'});g.beginPath();g.moveTo(W-PAD-360,y+16);g.lineTo(W-PAD,y+16);g.stroke();y+=100;
-  put(t(st.footer||'Xaridingiz uchun rahmat!'),W/2,y,{font:F('800',34,'Poppins, Arial, sans-serif'),align:'center',color:'#0b1437'});y+=PAD+40;
+  put(t('Qabul qildim:'),W-PAD-380,y,{font:F('normal',20),color:'#333',align:'right'});g.beginPath();g.moveTo(W-PAD-360,y+16);g.lineTo(W-PAD,y+16);g.stroke();y+=64;
+  put(t("Hurmatli mijoz, xaridlaringizni e'tibor bilan tekshirib oling. 24 soatdan so'ng biz javob bermaymiz."),W/2,y,{font:F('normal',20),color:'#333',align:'center'});y+=64;put(t(st.footer||'Xaridingiz uchun rahmat!'),W/2,y,{font:F('normal',40,'Pacifico, cursive'),align:'center',color:'#0b1437'});y+=PAD+30;
   const out=document.createElement('canvas');out.width=W;out.height=Math.max(y,Math.round(W*297/210));const og=out.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,W,out.height);og.drawImage(cv,0,0);return out}
 function pdfFromJpeg(u8,w,h){const pw=595,ih=Math.round(pw*h/w),ph=Math.max(842,ih);const enc=s=>new TextEncoder().encode(s),parts=[],offs=[];let off=0;const push=b=>{parts.push(b);off+=b.length};
   push(enc('%PDF-1.4\n'));offs[1]=off;push(enc('1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n'));offs[2]=off;push(enc('2 0 obj\n<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n'));
