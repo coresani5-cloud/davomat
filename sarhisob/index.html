@@ -253,6 +253,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
   .sbox kbd{display:none}.fg{grid-template-columns:1fr}
 }
 @media(max-width:560px){.g4{grid-template-columns:1fr}.top .btn span{display:none}}
+@media(max-width:560px){.top{gap:6px!important;padding-left:8px!important;padding-right:8px!important}.top .sbox{flex:1 1 0;min-width:0;padding:8px 10px}.top .sbox span:nth-child(2){display:none}.ratechip{padding:5px 7px;font-size:11px}.ratechip{max-width:120px;overflow:hidden}.top .ib,.top .ava{flex:none;width:34px!important;height:34px!important}.top .sp{display:none}.top .btn.p{padding:8px 10px}.card{min-width:0}.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}table{font-size:12.5px}th,td{padding:7px 8px}.head{flex-wrap:wrap;gap:8px}.row.w{gap:8px}.modal{max-width:96vw}.ratechip .sm{display:none}.top .sbox{flex:none!important;width:36px;padding:8px!important;justify-content:center}.ratechip{max-width:none;flex:1 1 auto;min-width:0;justify-content:center;white-space:nowrap}.paper.inv{overflow-x:auto}.paper.inv table{min-width:560px}html,body{overflow-x:hidden}}
 #bnav{display:none}
 #cartFab{display:none}
 #aiBtn{position:fixed;right:18px;bottom:18px;z-index:60;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(135deg,#ffe48a,#e3a51e 55%,#b9780a);box-shadow:0 12px 30px rgba(217,154,27,.45);display:none;place-items:center}
@@ -744,11 +745,16 @@ function pExp(){const mk=mkey(new Date());const E=[...S.expenses].sort((a,b)=>ne
  const inM=sum(live().filter(s=>mkey(s.date)===mk&&s.cur!=='USD'),s=>s.paid)+sum(S.payments.filter(p=>p.type==='customer'&&mkey(p.date)===mk&&p.cur!=='USD'),p=>p.amount);
  const outM=sum(S.purchases.filter(s=>mkey(s.date)===mk&&s.cur!=='USD'),s=>s.paid)+sum(S.payments.filter(p=>p.type==='supplier'&&mkey(p.date)===mk&&p.cur!=='USD'),p=>p.amount)+em;
  const kc=(t,v,c='')=>`<div class="card"><small class="mut">${t}</small><div style="font-size:22px;font-weight:800;margin-top:4px" class="${c}">${money(v)}</div></div>`;
- return head('Xarajatlar va kassa','Pul oqimi: kirim, chiqim va balans',`<button class="btn p" data-act="newexp">${ic('plus')}Xarajat qo'shish</button>`)+
+ return head('Xarajatlar va kassa','Pul oqimi: kirim, chiqim va balans',`<button class="btn" data-act="xdl" data-s="exp">${ic('download')}Yuklab olish</button><button class="btn p" data-act="newexp">${ic('plus')}Xarajat qo'shish</button>`)+
  `<div class="grid g4" style="margin-bottom:16px">${kc('Kassadagi pul (balans)',cashBalance(),cashBalance()>=0?'ok':'bad')}${kc('Bu oy kirim',inM,'ok')}${kc('Bu oy chiqim',outM,'bad')}${kc('Bu oy xarajatlar',em)}</div>
  ${cashPanels(mk)}
+ ${expCharts(E,mk)}
  <div class="card"><h3>Xarajatlar ro'yxati</h3><div class="tw">${E.length?`<table><thead><tr><th>Sana</th><th>Toifa</th><th>Izoh</th><th class="n">Summa</th><th></th></tr></thead><tbody>${E.slice(0,100).map(e=>`<tr><td>${dshort(e.date)}</td><td><span class="tag in">${esc(e.category)}</span></td><td class="mut">${esc(e.note)}</td><td class="n b">${fmt(e.amount)}</td><td class="n"><button class="btn ic sm d" data-act="delexp" data-id="${e.id}">${ic('trash')}</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Xarajat yo\'q</div>'}</div></div>`}
-function newExp(){modal("Yangi xarajat",`<div class="fg"><div><label class="f">Toifa</label><input id="ex_c" list="exl" value="Ijara" autofocus><datalist id="exl"><option>Ijara<option>Ish haqi<option>Kommunal<option>Reklama<option>Transport<option>Boshqa</datalist></div><div><label class="f">Summa (so'm)</label><input id="ex_a" inputmode="decimal"></div><div class="full"><label class="f">Izoh</label><input id="ex_n"></div></div>`,`<button class="btn" data-act="close">Bekor qilish</button><button class="btn p" data-act="saveexp">Saqlash</button>`)}
+function expCharts(E,mk){const cl=['#4f46e5','#f59e0b','#10b981','#ef4444','#06b6d4','#8b5cf6','#ec4899','#64748b'];const by={};E.filter(e=>mkey(e.date)===mk).forEach(e=>by[e.category]=(by[e.category]||0)+e.amount);
+  let parts=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([l,v],i)=>({l,v,c:cl[i%cl.length]}));if(parts.length>7){const rest=parts.slice(7);parts=parts.slice(0,7);parts.push({l:'Boshqa',v:sum(rest,x=>x.v),c:cl[7]})}
+  const tot=sum(parts,p=>p.v)||1,mo=monthly((o,b,n)=>E.forEach(e=>{const i=n-1-(b-mkey(e.date));if(i>=0&&i<n)o[i]+=e.amount}));
+  return `<div class="grid g2" style="margin-bottom:16px"><div class="card"><h3>Xarajat toifalari <span class="sp"></span><span class="mut" style="font-weight:500;font-size:12px">bu oy</span></h3>${parts.length?`<div class="row" style="gap:16px"><div>${donut(parts,parts.length+' ta','toifa')}</div><div class="legend">${parts.map(p=>`<div><i style="background:${p.c}"></i>${esc(p.l)} <b>${Math.round(p.v/tot*100)}%</b> <span class="mut">${fmt(p.v)}</span></div>`).join('')}</div></div>`:'<div class="empty">Bu oy xarajat yo\'q</div>'}</div><div class="card"><h3>Oylik xarajatlar <span class="sp"></span><span class="tag in">So'nggi 12 oy</span></h3>${barChart(mo)}</div></div>`}
+function newExp(){modal("Yangi xarajat",`<div class="fg"><div><label class="f">Toifa</label><input id="ex_c" list="exl" value="Ijara" autofocus><datalist id="exl"><option>Ijara<option>Ish haqi<option>Kommunal<option>Reklama<option>Transport<option>Boshqa</datalist></div><div><label class="f">Summa (so'm)</label><input id="ex_a" class="nn" inputmode="decimal" placeholder="0"></div><div class="full"><label class="f">Izoh</label><input id="ex_n"></div></div>`,`<button class="btn" data-act="close">Bekor qilish</button><button class="btn p" data-act="saveexp">Saqlash</button>`)}
 
 /* ---- Reports ---- */
 function pRep(){const r=ui.rep.range;const L=live().filter(s=>inRange(s.date,r));const rev=sum(L,s=>s.total),cost=sum(L,saleCost),gp=rev-cost;const ex=sum(S.expenses.filter(e=>inRange(e.date,r)),e=>e.amount);
@@ -778,6 +784,7 @@ async function exportFile(name,text,mime='text/plain'){await saveBlob(name,new B
 function xdlData(src){
   if(src==='prod')return{name:'mahsulotlar',title:'Mahsulotlar',head:['Nomi','SKU','Shtrix-kod','Toifa','Birlik','Tannarx','Narx','Qoldiq'],rows:S.products.map(p=>[p.name,p.sku,p.barcode,p.category,p.unit,p.cost,p.price,p.stock])};
   if(src==='sales')return{name:'savdolar',title:'Savdolar tarixi',head:['№','Sana','Mijoz','Summa',"To'landi",'Foyda','Holat'],rows:salesFiltered().map(s=>[s.no,dt(s.date),custById(s.customerId)?.name||'Oddiy',s.total,s.paid,saleProfit(s),s.returned?'Qaytarilgan':'OK'])};
+  if(src==='exp')return{name:'xarajatlar',title:'Xarajatlar',head:['Sana','Toifa','Izoh','Summa'],rows:[...S.expenses].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(e=>[dt(e.date),e.category,e.note||'',e.amount])};
   const L=live().filter(s=>inRange(s.date,ui.rep.range));return{name:'hisobot',title:'Hisobot',head:['Sana','Tovar','Soni','Narx','Tannarx'],rows:L.flatMap(s=>s.items.map(i=>[dt(s.date),i.name,i.qty,i.price,i.cost]))}}
 function xdlMenu(src){modal('Yuklab olish',`<p class="mut" style="margin-bottom:12px">Qaysi shaklda yuklab olinsin?</p><div class="row w" style="gap:10px"><button class="btn p" data-act="xdf" data-s="${src}" data-f="xls">Excel</button><button class="btn" data-act="xdf" data-s="${src}" data-f="pdf">PDF</button><button class="btn" data-act="xdf" data-s="${src}" data-f="img">Rasm</button></div>`,'','sm')}
 function xdlCanvas(D){const t=x=>trStr(String(x)),W=1500,PAD=40,rh=44,n=D.rows.length,cols=D.head.length;
@@ -860,7 +867,7 @@ copymail:async()=>{toast(await copyText('coresani5@gmail.com')?'Email nusxalandi
  delparty:d=>ask('O\'chirilsinmi?',()=>{if(isC(d.k))S.customers=S.customers.filter(x=>x.id!==d.id);else S.suppliers=S.suppliers.filter(x=>x.id!==d.id);save();render()}),
  payparty:d=>payParty(d.k,d.id),savepay:d=>{const a=num('py_a');if(a<=0){toast('Summani kiriting','bad');return}S.payments.push({id:uid(),date:new Date().toISOString(),type:d.k,pid:d.id,amount:a,method:val('py_m'),note:val('py_n'),...(val('py_c')==='USD'?{cur:'USD',rate:S.settings.usd}:{})});save();closeModal();toast("To'lov saqlandi ✓",'ok');render()},
  hist:d=>showHist(d.k,d.id),remind:async d=>{const c=custById(d.id);const t=`Hurmatli ${c.name}! ${S.settings.company} dan eslatma: sizning qarzingiz ${debtStr(custDebt(d.id),custDebtU(d.id))}. Iltimos, to'lovni amalga oshiring. Tel: ${S.settings.phone}`;toast(await copyText(t)?'Eslatma matni nusxalandi — SMS/Telegramga qo\'ying ✓':t)},
- newexp:newExp,saveexp:()=>{const a=num('ex_a');if(a<=0){toast('Summani kiriting','bad');return}S.expenses.push({id:uid(),date:new Date().toISOString(),category:val('ex_c')||'Boshqa',amount:a,note:val('ex_n')});save();closeModal();render()},
+ newexp:newExp,saveexp:()=>{const raw=val('ex_a').replace(/\s/g,'').replace(',','.');const a=+raw;if(!raw||!isFinite(a)||a<=0||!/^\d+(\.\d+)?$/.test(raw)){toast("Summa faqat musbat raqam bo'lishi kerak",'bad');return}if(a>1e12){toast('Summa juda katta','bad');return}S.expenses.push({id:uid(),date:new Date().toISOString(),category:val('ex_c')||'Boshqa',amount:a,note:val('ex_n')});save();closeModal();render()},
  delexp:d=>ask('O\'chirilsinmi?',()=>{S.expenses=S.expenses.filter(e=>e.id!==d.id);save();render()}),
  saveset:()=>{Object.assign(S.settings,{company:val('s_co'),phone:val('s_ph'),address:val('s_ad'),footer:val('s_ft'),usdAuto:val('s_uauto')!=='0',usd:(val('s_uauto')==='0'?num('s_usd'):S.settings.usd)||S.settings.usd||12750});save();rateUi();toast('Saqlandi','ok')},
  backup:()=>exportFile('sarhisob-zaxira.json',JSON.stringify(S),'application/json'),
@@ -884,6 +891,8 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='f_img'&&t.fil
   });
 document.addEventListener('click',e=>{if(!e.target.closest('#posSug')&&e.target.id!=='posQ'){const b=$('#posSug');if(b)b.style.display='none'}});
 document.addEventListener('focusin',e=>{if(e.target.id==='posQ'&&Date.now()>sugOff)posSug()});
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName!=='INPUT')return;const nn=t.classList.contains('nn')||['ex_a','py_a','pu_paid','f_cost','f_price','f_min','pp_k','pp_p','s_usd'].includes(t.id)||['qty','idisc','disc','paid','cost'].includes(t.dataset.in||t.dataset.pu);
+  if(nn){const v=t.value.replace(/[^\d.,\s]/g,'');if(v!==t.value){const p=t.selectionStart-(t.value.length-v.length);t.value=v;try{t.setSelectionRange(p,p)}catch(_){}}}},true);
 document.addEventListener('keydown',e=>{
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){const t=e.target;
     if(t&&t.tagName==='INPUT'&&!t.closest('#cartBox')&&t.id!=='posQ'&&!t.list&&!['checkbox','radio','file','button','range','color'].includes(t.type)&&!t.closest('.sug,#palRoot,#aiPanel')){
@@ -1510,7 +1519,13 @@ Tovarni tahrirlash | Редактировать товар | Edit product
 Orqaga | Назад | Back
 Kamida bitta tovar va soni kerak | Нужен хотя бы один товар и количество | At least one product and quantity required
 Qarzga olish uchun yetkazuvchini tanlang yoki qo'shing | Для долга выберите или добавьте поставщика | Choose or add a supplier to buy on credit
-Hurmatli mijoz, xaridlaringizni e'tibor bilan tekshirib oling. 24 soatdan so'ng biz javob bermaymiz. | Уважаемый клиент, внимательно проверьте покупки. Через 24 часа претензии не принимаются. | Dear customer, please check your purchases carefully. After 24 hours we cannot accept claims.`;
+Hurmatli mijoz, xaridlaringizni e'tibor bilan tekshirib oling. 24 soatdan so'ng biz javob bermaymiz. | Уважаемый клиент, внимательно проверьте покупки. Через 24 часа претензии не принимаются. | Dear customer, please check your purchases carefully. After 24 hours we cannot accept claims.
+Summa faqat musbat raqam bo'lishi kerak | Сумма должна быть положительным числом | Amount must be a positive number
+Summa juda katta | Сумма слишком большая | Amount is too large
+Xarajat toifalari | Категории расходов | Expense categories
+Oylik xarajatlar | Расходы по месяцам | Monthly expenses
+Bu oy xarajat yo'q | В этом месяце расходов нет | No expenses this month
+toifa | категорий | categories`;
 const DM={ru:{},en:{}};let KEYS=[];
 DICT_SRC.split('\n').forEach(l=>{const p=l.split(' | ');if(p.length<3)return;const k=p[0].trim();if(!k)return;DM.ru[k]=p[1].trim();DM.en[k]=p[2].trim();KEYS.push(k)});
 KEYS=[...new Set(KEYS)].sort((a,b)=>b.length-a.length);
@@ -1591,7 +1606,7 @@ async function dlReceipt(id,kind){const s=S.sales.find(x=>x.id===id);if(!s)retur
 const dlBlock=id=>`<span style="position:relative;display:inline-block"><button class="btn" data-act="dlmenu">${ic('download')}Yuklab olish</button><span class="dlpop" id="dlpop"><button class="btn sm" data-act="dlpdf" data-id="${id}">PDF</button><button class="btn sm" data-act="dlimg" data-id="${id}">Rasm</button></span></span>`;
 
 /* ============ dollar kursi: O'zbekiston Markaziy banki ============ */
-function rateUi(){const c=$('#rateChip');if(!c)return;const u=S.settings.usd;c.innerHTML=u?`💵 <b>1 $ = ${fmt(u)} so'm</b> <small>${S.settings.usdAuto===false?"qo'lda":'Markaziy bank'}${S.settings.usdDate?' · '+esc(String(S.settings.usdDate).slice(0,5)):''}</small>`:'';c.title='Dollar kursi';if(typeof page!=='undefined'&&page==='kassa'&&$('#cartBox'))cartMini()}
+function rateUi(){const c=$('#rateChip');if(!c)return;const u=S.settings.usd;c.innerHTML=u?`💵 <b>1 $ = ${fmt(u)}<span class="sm"> so'm</span></b> <small>${S.settings.usdAuto===false?"qo'lda":'Markaziy bank'}${S.settings.usdDate?' · '+esc(String(S.settings.usdDate).slice(0,5)):''}</small>`:'';c.title='Dollar kursi';if(typeof page!=='undefined'&&page==='kassa'&&$('#cartBox'))cartMini()}
 let rateBusy=false;
 async function fetchRate(manual){if(rateBusy)return;if(!navigator.onLine){if(manual)toast("Internet yo'q",'bad');return}rateBusy=true;
   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch(CLOUD.url+'/functions/v1/usd-rate',{headers:{apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key},signal:ac.signal});clearTimeout(tm);const j=await r.json();
