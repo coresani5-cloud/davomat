@@ -253,7 +253,24 @@ td.n,th.n{text-align:right;white-space:nowrap}
   .sbox kbd{display:none}.fg{grid-template-columns:1fr}
 }
 @media(max-width:560px){.g4{grid-template-columns:1fr}.top .btn span{display:none}}
-@media(max-width:560px){.top{gap:6px!important;padding-left:8px!important;padding-right:8px!important}.top .sbox{flex:1 1 0;min-width:0;padding:8px 10px}.top .sbox span:nth-child(2){display:none}.ratechip{padding:5px 7px;font-size:11px}.ratechip{max-width:120px;overflow:hidden}.top .ib,.top .ava{flex:none;width:34px!important;height:34px!important}.top .sp{display:none}.top .btn.p{padding:8px 10px}.card{min-width:0}.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}table{font-size:12.5px}th,td{padding:7px 8px}.head{flex-wrap:wrap;gap:8px}.row.w{gap:8px}.modal{max-width:96vw}.ratechip .sm{display:none}.top .sbox{flex:none!important;width:36px;padding:8px!important;justify-content:center}.ratechip{max-width:none;flex:1 1 auto;min-width:0;justify-content:center;white-space:nowrap}.paper.inv{overflow-x:auto}.paper.inv table{min-width:560px}html,body{overflow-x:hidden}}
+@media(max-width:560px){.top{gap:6px!important;padding-left:8px!important;padding-right:8px!important}.top .sbox{flex:1 1 0;min-width:0;padding:8px 10px}.top .sbox span:nth-child(2){display:none}.ratechip{padding:5px 7px;font-size:11px}.ratechip{max-width:120px;overflow:hidden}.top .ib,.top .ava{flex:none;width:34px!important;height:34px!important}.top .sp{display:none}.top .btn.p{padding:8px 10px}.card{min-width:0}.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}table{font-size:12.5px}th,td{padding:7px 8px}.head{flex-wrap:wrap;gap:8px}.row.w{gap:8px}.modal{max-width:96vw}.ratechip .sm{display:none}.top .sbox{flex:none!important;width:36px;padding:8px!important;justify-content:center}.ratechip{max-width:none;flex:1 1 auto;min-width:0;justify-content:center;white-space:nowrap}html,body{overflow-x:hidden}.content{overflow-x:hidden}}
+.gx3{grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1fr)}.gx2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media(max-width:900px){.gx3,.gx2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  .tw table:has(thead th:nth-child(5)){min-width:620px}
+  .tw{-webkit-overflow-scrolling:touch}
+  .itw table{display:block;min-width:0!important;width:100%}.itw thead{display:none}.itw tbody,.itw tfoot{display:block}
+  .itw tbody tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;padding:10px 4px;border-bottom:1px solid #bbb;align-items:center}
+  .itw tbody td{display:block;border:0!important;padding:0!important;text-align:left!important}
+  .itw td.no{display:none}.itw td.nc{grid-column:1/-1;grid-row:1}.itw td.qc{grid-column:1;grid-row:2}.itw td.sumc{grid-column:2;grid-row:2;text-align:right!important;font-size:15px}.itw td.dl{grid-column:3;grid-row:2}
+  .itw td.pc{grid-column:1;grid-row:3;color:#555;font-size:12px}.itw td.pc::before{content:'Narx: '}.itw td.dc{grid-column:2;grid-row:3;text-align:right!important;font-size:12px;color:#555}.itw td.dc::before{content:'Skidka %: '}.itw td.pf{grid-column:2/-1;grid-row:3;text-align:right!important}.itw td.pf::before{content:'Foyda: ';font-weight:400;color:#777}
+  .itw td.dc:not(:empty)~td.pf{grid-row:4}
+  .itw td.empty{grid-column:1/-1;height:auto!important;padding:24px 8px!important}
+  .itw tfoot tr{display:flex;justify-content:space-between;align-items:baseline;padding:6px 4px;border-bottom:1px solid #ddd}
+  .itw tfoot td{display:block;border:0!important;padding:0!important;width:auto!important}
+  .itw tfoot td[colspan]{flex:none}.itw tfoot tr.ft2 .val{font-size:20px}
+  .itw .qty input{width:42px}.paper .cgrid{grid-template-columns:1fr}
+}
 #bnav{display:none}
 #cartFab{display:none}
 #aiBtn{position:fixed;right:18px;bottom:18px;z-index:60;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(135deg,#ffe48a,#e3a51e 55%,#b9780a);box-shadow:0 12px 30px rgba(217,154,27,.45);display:none;place-items:center}
@@ -566,7 +583,7 @@ function pDash(){
   `<div class="grid g4" style="margin-bottom:16px">${kp}</div>
   <div class="grid g2" style="margin-bottom:16px"><div class="card"><h3>Savdo dinamikasi <span class="sp"></span><span class="tag in">So'nggi 12 oy</span></h3>${areaChart(rc,'1')}</div>
   <div class="card"><h3>Foyda o'sishi <span class="sp"></span><span class="tag in">So'nggi 12 oy</span></h3>${barChart(pc)}</div></div>
-  <div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1fr)">
+  <div class="grid gx3">
    <div class="card"><h3>So'nggi savdolar<span class="sp"></span><a class="b" style="color:var(--pri);cursor:pointer;font-size:13px" data-act="go" data-p="savdolar">Hammasi</a></h3><div class="tw"><table><thead><tr><th>Mijoz</th><th class="n">Summa</th><th>Holat</th><th>Vaqt</th></tr></thead><tbody>
    ${recent.map(s=>{const c=custById(s.customerId);const st=s.returned?'<span class="tag bad">Qaytarilgan</span>':s.paid>=s.total?'<span class="tag ok">To\'langan</span>':'<span class="tag warn">Nasiya</span>';return `<tr class="cl" data-act="receipt" data-id="${s.id}"><td>${esc(c?c.name:'Oddiy xaridor')}</td><td class="n b">${fmt(s.total)}</td><td>${st}</td><td class="mut">${ago(s.date)}</td></tr>`}).join('')}</tbody></table></div></div>
    <div class="card"><h3>To'lov usullari <span class="sp"></span><span class="mut" style="font-weight:500;font-size:12px">bu oy</span></h3><div class="row" style="gap:16px">${donut(parts,tod.length+' ta','bugungi savdo')}
@@ -595,10 +612,10 @@ function cartTotals(){const dsc=Math.max(0,+cart.discount||0);const sub=sum(cart
 function cartRender(){cart.items.forEach(i=>{const p=prodById(i.pid);if(p)i.cost=p.cost});const T=cartTotals();if(!cart.touched||cart.paid===null)cart.paid=T.total;
   const c=custById(cart.customerId),sd=!!cart.showDisc,no=String(peekNo()).padStart(6,'0');
   const cs=S.customers.map(x=>`<option value="${x.id}" ${cart.customerId===x.id?'selected':''}>${esc(x.name)}${(custDebt(x.id)>0.5||custDebtU(x.id)>0.004)?' (qarz '+debtStr(custDebt(x.id),custDebtU(x.id))+')':''}</option>`).join('');
-  const rows=cart.items.length?cart.items.map((i,x)=>`<tr><td class="c">${x+1}</td><td><div class="nmc">${thumb(prodById(i.pid),30)}<span>${esc(i.name)}</span></div></td>
-    <td class="c"><div class="qty" style="margin:auto"><button data-act="qty" data-i="${x}" data-d="-1">−</button><input data-in="qty" data-i="${x}" value="${i.qty}" inputmode="decimal"><button data-act="qty" data-i="${x}" data-d="1">+</button></div></td><td class="r">${cn(i.price)}</td>
-    ${sd?`<td class="c"><input data-in="idisc" data-i="${x}" value="${i.disc||''}" placeholder="0" inputmode="decimal" style="width:54px;padding:4px 6px;text-align:center"></td>`:''}
-    <td class="r pf ${i.cost>0?(lprof(i)>=0?'ok':'bad'):'mut'}" style="font-weight:700;font-size:12px">${i.cost>0?pfxc(lprof(i)):'tannarx yo\'q'}</td><td class="r b sumc">${i.disc>0?`<s>${cn(i.qty*i.price)}</s><br>`:''}${cn(lnet(i))}</td><td class="c"><button class="btn ic sm d" data-act="delitem" data-i="${x}">${ic('x')}</button></td></tr>`).join('')
+  const rows=cart.items.length?cart.items.map((i,x)=>`<tr><td class="c no">${x+1}</td><td class="nc"><div class="nmc">${thumb(prodById(i.pid),30)}<span>${esc(i.name)}</span></div></td>
+    <td class="c qc"><div class="qty" style="margin:auto"><button data-act="qty" data-i="${x}" data-d="-1">−</button><input data-in="qty" data-i="${x}" value="${i.qty}" inputmode="decimal"><button data-act="qty" data-i="${x}" data-d="1">+</button></div></td><td class="r pc">${cn(i.price)}</td>
+    ${sd?`<td class="c dc"><input data-in="idisc" data-i="${x}" value="${i.disc||''}" placeholder="0" inputmode="decimal" style="width:54px;padding:4px 6px;text-align:center"></td>`:''}
+    <td class="r pf ${i.cost>0?(lprof(i)>=0?'ok':'bad'):'mut'}" style="font-weight:700;font-size:12px">${i.cost>0?pfxc(lprof(i)):'tannarx yo\'q'}</td><td class="r b sumc">${i.disc>0?`<s>${cn(i.qty*i.price)}</s><br>`:''}${cn(lnet(i))}</td><td class="c dl"><button class="btn ic sm d" data-act="delitem" data-i="${x}">${ic('x')}</button></td></tr>`).join('')
     :`<tr><td colspan="${sd?8:7}" class="empty" style="height:200px">${ic('cart')}<div style="margin-top:6px">Yuqoridagi qidiruvdan tovar tanlang — shu yerga qo'shiladi</div></td></tr>`;
   const ln=(k,v)=>`<div class="ln"><b>${k}:</b><span>${v}</span></div>`;
   const usdP=cart.payCur==='usd',cols=sd?8:7,dnum=cart.draftId?(S.sales.find(x=>x.id===cart.draftId)||{}).no:null,no2=dnum?String(dnum).padStart(6,'0'):no;
@@ -766,7 +783,7 @@ function pRep(){const r=ui.rep.range;const L=live().filter(s=>inRange(s.date,r))
  const kc=(t,v,c='')=>`<div class="card"><small class="mut">${t}</small><div style="font-size:21px;font-weight:800;margin-top:4px" class="${c}">${money(v)}</div></div>`;
  return head('Hisobotlar','Foyda va zarar, eng ko\'p sotilgan tovarlar',`${rangeSeg('reprange',r)}<button class="btn" data-act="xdl" data-s="rep">${ic('download')}Yuklab olish</button>`)+
  `<div class="grid g4" style="margin-bottom:16px">${kc('Tushum',rev)}${kc('Tannarx',cost)}${kc('Yalpi foyda',gp,'ok')}${kc('Sof foyda (xarajatsiz)',gp-ex,gp-ex>=0?'ok':'bad')}</div>
- <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)"><div class="card"><h3>Eng ko'p sotilgan tovarlar</h3><div class="tw">${top.length?`<table><thead><tr><th>#</th><th>Tovar</th><th class="n">Soni</th><th class="n">Tushum</th><th class="n">Foyda</th></tr></thead><tbody>${top.map((t,i)=>`<tr><td class="mut">${i+1}</td><td class="b">${esc(t.name)}</td><td class="n">${fmt(t.q)}</td><td class="n">${fmt(t.rev)}</td><td class="n ok">${fmt(t.pr)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Ma\'lumot yo\'q</div>'}</div></div>
+ <div class="grid gx2"><div class="card"><h3>Eng ko'p sotilgan tovarlar</h3><div class="tw">${top.length?`<table><thead><tr><th>#</th><th>Tovar</th><th class="n">Soni</th><th class="n">Tushum</th><th class="n">Foyda</th></tr></thead><tbody>${top.map((t,i)=>`<tr><td class="mut">${i+1}</td><td class="b">${esc(t.name)}</td><td class="n">${fmt(t.q)}</td><td class="n">${fmt(t.rev)}</td><td class="n ok">${fmt(t.pr)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Ma\'lumot yo\'q</div>'}</div></div>
  <div class="card"><h3>Toifalar bo'yicha</h3><div class="bl">${cs.map(([n,v])=>`<div><div class="row" style="justify-content:space-between;margin-bottom:5px"><span>${esc(n)}</span><b>${fmtK(v)}</b></div><div class="bg"><i style="width:${v/cm*100}%"></i></div></div>`).join('')||'<div class="empty">Ma\'lumot yo\'q</div>'}</div></div></div>`}
 
 /* ---- Settings ---- */
