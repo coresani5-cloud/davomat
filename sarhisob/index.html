@@ -1530,7 +1530,9 @@ Oylik xarajatlar | Расходы по месяцам | Monthly expenses
 Bu oy xarajat yo'q | В этом месяце расходов нет | No expenses this month
 toifa | категорий | categories
 Yangi versiya chiqdi — yangilash uchun bosing | Вышла новая версия — нажмите для обновления | New version available — tap to update
-Kod noto'g'ri yoki do'kon o'chirilgan. Kodni to'liq nusxalab qo'ying (bosh harf va bo'sh joysiz). | Неверный код или магазин отключён. Скопируйте код полностью (без пробелов). | Wrong code or the shop is disabled. Paste the full code (no spaces).`;
+Kod noto'g'ri yoki do'kon o'chirilgan. Kodni to'liq nusxalab qo'ying (bosh harf va bo'sh joysiz). | Неверный код или магазин отключён. Скопируйте код полностью (без пробелов). | Wrong code or the shop is disabled. Paste the full code (no spaces).
+Bu do'kon qulflangan: yangi qurilma qo'shib bo'lmaydi. Menejer bilan bog'laning. | Магазин заблокирован: нельзя добавить новое устройство. Свяжитесь с менеджером. | This shop is locked: new devices cannot be added. Contact the manager.
+Bu qurilma ruxsat etilmagan: do'kon qulflangan. Menejer bilan bog'laning | Устройство не разрешено: магазин заблокирован. Свяжитесь с менеджером | This device is not allowed: the shop is locked. Contact the manager`;
 const DM={ru:{},en:{}};let KEYS=[];
 DICT_SRC.split('\n').forEach(l=>{const p=l.split(' | ');if(p.length<3)return;const k=p[0].trim();if(!k)return;DM.ru[k]=p[1].trim();DM.en[k]=p[2].trim();KEYS.push(k)});
 KEYS=[...new Set(KEYS)].sort((a,b)=>b.length-a.length);
@@ -1621,15 +1623,18 @@ async function fetchRate(manual){if(rateBusy)return;if(!navigator.onLine){if(man
 setInterval(()=>{if(S&&document.body.classList.contains('in'))fetchRate()},3*3600e3);addEventListener('online',()=>fetchRate());
 
 /* ============ cloud sync ============ */
-const CLOUD={url:'https://xsxmpsvjcjaqzxufvbtr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzeG1wc3ZqY2phcXp4dWZ2YnRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNTIyMDMsImV4cCI6MjExMzkyODIwM30.rVOtiyjrDRruJN5BuqdO_by8McGKEwK8jGwI3jRCzhA'},APP_VER='1.3.0';
+const CLOUD={url:'https://xsxmpsvjcjaqzxufvbtr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzeG1wc3ZqY2phcXp4dWZ2YnRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNTIyMDMsImV4cCI6MjExMzkyODIwM30.rVOtiyjrDRruJN5BuqdO_by8McGKEwK8jGwI3jRCzhA'},APP_VER='1.4.0';
 const KINDS={product:'products',customer:'customers',supplier:'suppliers',purchase:'purchases',expense:'expenses',payment:'payments'};
 const syncSt={state:'off',last:0,err:'',busy:false,t:null,remote:false};
 const connected=()=>!!(S&&S.sync&&S.sync.code);
+const devId=()=>{try{let d=localStorage.getItem('sarhisob.dev');if(!d){d=uid();localStorage.setItem('sarhisob.dev',d)}return d}catch(e){return uid()}};
+const myDev=()=>(S&&S.sync&&S.sync.dev)||devId();
+const lockErr=()=>new Error("Bu qurilma ruxsat etilmagan: do'kon qulflangan. Menejer bilan bog'laning");
 async function rpc(fn,args,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch(CLOUD.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key},body:JSON.stringify(args),signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 const hsh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length};
 const pub=(k,e)=>{if(k==='product'){const r={...e};delete r.big;delete r.stock;return r}return e};
 const settingsRec=()=>({company:S.settings.company,address:S.settings.address,phone:S.settings.phone,footer:S.settings.footer,usd:S.settings.usd});
-function syncFix(){const sy=S.sync;if(!sy)return;sy.mq=sy.mq||[];sy.bases=sy.bases||{};sy.pend=sy.pend||[];sy.nb=sy.nb||{};if(!sy.dev)sy.dev=uid()}
+function syncFix(){const sy=S.sync;if(!sy)return;sy.mq=sy.mq||[];sy.bases=sy.bases||{};sy.pend=sy.pend||[];sy.nb=sy.nb||{};if(!sy.dev)sy.dev=devId()}
 function collectOps(){const sy=S.sync,ops=[];syncFix();
   for(const p of S.products){if(sy.bases[p.id]===undefined){sy.bases[p.id]=true;if(+p.stock)sy.mq.push({id:'base-'+p.id,dev:sy.dev,date:new Date().toISOString(),l:[[p.id,+p.stock]],base:1})}}
   for(const m of sy.mq)ops.push({k:'stockmv',i:m.id,d:m,x:false,mv:1});
@@ -1639,7 +1644,7 @@ function collectOps(){const sy=S.sync,ops=[];syncFix();
   for(const id of sy.touch){const x=sa.find(q=>q.id===id);if(x)ops.push({k:'sale',i:id,d:x,x:false,touch:1})}
   return ops}
 async function pushAll(){const sy=S.sync,nAt=S.sales.length,tAt=sy.touch.slice(),ops=collectOps(),mAt=sy.mq.map(m=>m.id);if(!ops.length)return 0;
-  for(let i=0;i<ops.length;i+=300){const part=ops.slice(i,i+300);const r=await rpc('app_push',{c:sy.code,ops:part.map(o=>({k:o.k,i:o.i,d:o.d,x:o.x})),ver:APP_VER});if(!r||!r.ok)throw new Error('kod yaroqsiz');
+  for(let i=0;i<ops.length;i+=300){const part=ops.slice(i,i+300);const r=await rpc('app_push',{c:sy.code,ops:part.map(o=>({k:o.k,i:o.i,d:o.d,x:o.x})),ver:APP_VER,dev:myDev()});if(r&&r.locked)throw lockErr();if(!r||!r.ok)throw new Error('kod yaroqsiz');
     for(const o of part){if(o.sale||o.touch||o.mv)continue;const hm=sy.h[o.k]||(sy.h[o.k]={});if(o.x)delete hm[o.i];else hm[o.i]=o.h}}
   sy.n=Math.max(sy.n,nAt);sy.touch=sy.touch.filter(id=>!tAt.includes(id));sy.mq=sy.mq.filter(m=>!mAt.includes(m.id));return ops.length}
 function applyMv(pid,d,base){const sy=S.sync,p=prodById(pid);if(!p){sy.pend.push([pid,d,base?1:0]);return false}
@@ -1661,8 +1666,8 @@ function applyRows(rows){const sy=S.sync;let ch=false;const fresh=[];let sidx=nu
 async function reserveNos(){const sy=S.sync;if(!sy||!sy.code)return;syncFix();
   for(const kind of ['sale','purchase']){let b=sy.nb[kind];const left=b?(b.to-b.n+1)+(b.next?b.next.to-b.next.n+1:0):0;if(left>=30)continue;
     let fl=0;if(kind==='sale'){for(const x of S.sales)if(x.no<1e6&&x.no>fl)fl=x.no;fl=Math.max(fl,S.settings.counter-1)}else for(const x of S.purchases)if(x.no<1e6&&x.no>fl)fl=x.no;
-    const r=await rpc('app_reserve_no',{c:sy.code,kind,n:100,floor:fl});if(r&&r.ok){const nb={n:r.from,to:r.to};if(b&&b.n<=b.to)b.next=nb;else sy.nb[kind]=nb}}}
-async function pullAll(){let more=true,g=0,ch=false;while(more&&g++<200){const r=await rpc('app_pull',{c:S.sync.code,since:S.sync.since,lim:1000});if(!r||!r.ok)throw new Error('kod yaroqsiz');if(applyRows(r.rows))ch=true;S.sync.since=r.seq;more=!!r.more}return ch}
+    const r=await rpc('app_reserve_no',{c:sy.code,kind,n:100,floor:fl,dev:myDev()});if(r&&r.ok){const nb={n:r.from,to:r.to};if(b&&b.n<=b.to)b.next=nb;else sy.nb[kind]=nb}}}
+async function pullAll(){let more=true,g=0,ch=false;while(more&&g++<200){const r=await rpc('app_pull',{c:S.sync.code,since:S.sync.since,lim:1000,dev:myDev()});if(r&&r.locked)throw lockErr();if(!r||!r.ok)throw new Error('kod yaroqsiz');if(applyRows(r.rows))ch=true;S.sync.since=r.seq;more=!!r.more}return ch}
 function setSync(st){syncSt.state=st;const b=$('#syncBtn');if(!b)return;b.className='ib '+st;b.innerHTML=ic('cloud');b.title=({off:connected()?'Oflayn — internet yo\'q':'Serverga ulanmagan (faqat shu qurilmada)',ok:"Sinxronlangan"+(syncSt.last?' · '+new Date(syncSt.last).toTimeString().slice(0,5):''),busy:'Sinxronlanmoqda…',err:'Sinxron xato: '+syncSt.err,bad:"Ulanish kodi yaroqsiz — Sozlamalarda qayta ulang"})[st]||''}
 async function syncNow(manual){if(!connected()||syncSt.busy)return;if(!navigator.onLine){setSync('off');if(manual)toast('Internet yo\'q','bad');return}
   syncSt.busy=true;setSync('busy');let ch=false;
@@ -1673,12 +1678,12 @@ async function syncNow(manual){if(!connected()||syncSt.busy)return;if(!navigator
 function syncSoon(){if(!connected())return;clearTimeout(syncSt.t);syncSt.t=setTimeout(()=>syncNow(),2500)}
 function emptyState(keep){const e=seed();['products','customers','suppliers','sales','purchases','expenses','payments','holds'].forEach(k=>e[k]=[]);e.settings=Object.assign({},e.settings,keep||{},{demo:false,counter:1,pcounter:1});return migrate(e)}
 async function connectShop(code){code=String(code||'').trim().replace(/^.*[?&]k=/,'').replace(/[^a-zA-Z0-9]/g,'').toLowerCase();if(!code)throw new Error('Kodni kiriting');
-  const r=await rpc('app_connect',{c:code});if(!r||!r.ok)throw new Error("Kod noto'g'ri yoki do'kon o'chirilgan. Kodni to'liq nusxalab qo'ying (bosh harf va bo'sh joysiz).");
+  const r=await rpc('app_connect',{c:code,dev:myDev(),ua:String(navigator.userAgent||'').slice(0,150)});if(r&&r.locked)throw new Error("Bu do'kon qulflangan: yangi qurilma qo'shib bo'lmaydi. Menejer bilan bog'laning.");if(!r||!r.ok)throw new Error("Kod noto'g'ri yoki do'kon o'chirilgan. Kodni to'liq nusxalab qo'ying (bosh harf va bo'sh joysiz).");
   if(!(S.sync&&S.sync.code===code)){
     const real=!S.settings.demo&&(S.products.length||S.sales.length);
     if(r.count>0){try{if(IDB.db)await IDB.set('pre-connect',S)}catch(e){}S=emptyState({company:r.shop.name})}
     else if(!real){S=emptyState({company:r.shop.name})}
-    S.sync={code,since:0,h:{},n:0,touch:[],shop:r.shop,mq:[],bases:{},pend:[],nb:{},dev:uid()}}
+    S.sync={code,since:0,h:{},n:0,touch:[],shop:r.shop,mq:[],bases:{},pend:[],nb:{},dev:devId()}}
   else S.sync.shop=r.shop;
   save();if(!S.sync.first){try{await pullAll();S.sync.first=1}catch(e){}}await syncNow(true);return r.shop}
 const reportErr=(message,stack)=>{if(!connected()||(syncSt.sent=(syncSt.sent||0)+1)>20||/ResizeObserver/.test(message))return;rpc('app_error',{c:S.sync.code,e:{message:String(message).slice(0,500),stack:String(stack||'').slice(0,3000),page,version:APP_VER,ua:navigator.userAgent}}).catch(()=>{})};
