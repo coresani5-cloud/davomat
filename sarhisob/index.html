@@ -465,6 +465,8 @@ const debtMaps=()=>memo('debt',()=>{const c={},p={},cu={},pu={};
   live().forEach(s=>{if(!s.customerId)return;if(s.cur==='USD')cu[s.customerId]=(cu[s.customerId]||0)+(s.totalC-s.paidC);else c[s.customerId]=(c[s.customerId]||0)+s.total-s.paid});
   S.purchases.forEach(s=>{if(s.cur==='USD')pu[s.supplierId]=(pu[s.supplierId]||0)+s.total-s.paid;else p[s.supplierId]=(p[s.supplierId]||0)+s.total-s.paid});
   S.payments.forEach(x=>{const u=x.cur==='USD';const m=x.type==='customer'?(u?cu:c):(u?pu:p);m[x.pid]=(m[x.pid]||0)-x.amount});return{c,p,cu,pu}});
+function stockMove(l){const L=[];l.forEach(([pid,d])=>{const p=S.products.find(x=>x.id===pid);d=+d;if(!p||!d)return;const sy=S.sync;if(sy&&sy.code){syncFix();if(sy.bases[pid]===undefined){sy.bases[pid]=true;if(+p.stock)sy.mq.push({id:'base-'+pid,dev:sy.dev,date:new Date().toISOString(),l:[[pid,+p.stock]],base:1})}}p.stock=+((+p.stock||0)+d).toFixed(3);L.push([pid,d])});
+  if(L.length&&S.sync&&S.sync.code){(S.sync.mq=S.sync.mq||[]).push({id:uid(),dev:S.sync.dev,date:new Date().toISOString(),l:L})}}
 const prodById=id=>S.products.find(p=>p.id===id);
 const custById=id=>S.customers.find(c=>c.id===id);
 const suppById=id=>S.suppliers.find(c=>c.id===id);
@@ -486,7 +488,8 @@ function monthly(fn,n=12){const now=new Date(),base=now.getFullYear()*12+now.get
 const revMonthly=()=>monthly((o,b,n)=>live().forEach(s=>{const i=n-1-(b-mkey(s.date));if(i>=0&&i<n)o[i]+=s.total}));
 const profMonthly=()=>monthly((o,b,n)=>live().forEach(s=>{const i=n-1-(b-mkey(s.date));if(i>=0&&i<n)o[i]+=saleProfit(s)}));
 function daily(n=14,f=s=>s.total){const out=Array(n).fill(0);const t0=new Date();t0.setHours(0,0,0,0);live().forEach(s=>{const d=new Date(s.date);d.setHours(0,0,0,0);const i=n-1-Math.round((t0-d)/864e5);if(i>=0&&i<n)out[i]+=f(s)});return out}
-const nextNo=()=>S.settings.counter++;
+const nextNo=(kind='sale')=>{const sy=S.sync;if(sy&&sy.code){sy.nb=sy.nb||{};let b=sy.nb[kind];if(b&&b.n>b.to&&b.next){sy.nb[kind]=b=b.next}if(b&&b.n<=b.to)return b.n++;sy.devn=sy.devn||(10+Math.floor(Math.random()*89));return sy.devn*1000000+(sy.fb=(sy.fb||0)+1)}return kind==='sale'?S.settings.counter++:(S.purchases.reduce((m,p)=>Math.max(m,p.no<1e6?p.no:0),0)+1)};
+const peekNo=()=>{const sy=S.sync,b=sy&&sy.nb&&sy.nb.sale;if(sy&&sy.code){if(b&&b.n<=b.to)return b.n;if(b&&b.next)return b.next.n;return '—'}return S.settings.counter};
 
 /* ============ UI infra ============ */
 function toast(msg,type=''){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),2800)}
@@ -590,7 +593,7 @@ const lprof=i=>lnet(i)-(i.cost||0)*i.qty;
 const pfx=v=>`${v>=0?'+':'−'}${fmt(Math.abs(v))}`;
 function cartTotals(){const dsc=Math.max(0,+cart.discount||0);const sub=sum(cart.items,i=>(+i.qty>0?+i.qty:0)*(+i.price>0?+i.price:0));const after=sum(cart.items,lnet);const ld=sub-after;const gd=cart.dtype==='pct'?Math.round(after*Math.min(100,dsc)/100):Math.min(after,dsc);const d=Math.round(ld+gd);return{sub,d,ld:Math.round(ld),gd,total:Math.max(0,Math.round(sub-d))}}
 function cartRender(){cart.items.forEach(i=>{const p=prodById(i.pid);if(p)i.cost=p.cost});const T=cartTotals();if(!cart.touched||cart.paid===null)cart.paid=T.total;
-  const c=custById(cart.customerId),sd=!!cart.showDisc,no=String(S.settings.counter).padStart(6,'0');
+  const c=custById(cart.customerId),sd=!!cart.showDisc,no=String(peekNo()).padStart(6,'0');
   const cs=S.customers.map(x=>`<option value="${x.id}" ${cart.customerId===x.id?'selected':''}>${esc(x.name)}${(custDebt(x.id)>0.5||custDebtU(x.id)>0.004)?' (qarz '+debtStr(custDebt(x.id),custDebtU(x.id))+')':''}</option>`).join('');
   const rows=cart.items.length?cart.items.map((i,x)=>`<tr><td class="c">${x+1}</td><td><div class="nmc">${thumb(prodById(i.pid),30)}<span>${esc(i.name)}</span></div></td>
     <td class="c"><div class="qty" style="margin:auto"><button data-act="qty" data-i="${x}" data-d="-1">−</button><input data-in="qty" data-i="${x}" value="${i.qty}" inputmode="decimal"><button data-act="qty" data-i="${x}" data-d="1">+</button></div></td><td class="r">${cn(i.price)}</td>
@@ -634,7 +637,7 @@ function checkout(){if(!cart.items.length)return;if(cart.items.some(i=>!(+i.qty>
   const dr=cart.draftId?S.sales.find(x=>x.id===cart.draftId&&x.status==='saved'):null;
   const sale={id:dr?dr.id:uid(),no:dr?dr.no:nextNo(),date:new Date().toISOString(),customerId:cart.customerId,items:cart.items.map(i=>({...i})),sub:T.sub,discount:T.d,total:T.total,paid,method:cart.method};
   if(U){sale.cur='USD';sale.rate=R;sale.totalC=totalC;sale.paidC=paidC}
-  sale.items.forEach(i=>{const p=prodById(i.pid);if(p)p.stock=+(p.stock-i.qty).toFixed(3)});
+  stockMove(sale.items.map(i=>[i.pid,-i.qty]));
   if(dr){Object.keys(dr).forEach(k=>delete dr[k]);Object.assign(dr,sale);if(S.sync)S.sync.touch.push(dr.id)}else S.sales.push(sale);save();cart=blankCart();
   toast('Savdo amalga oshirildi ✓','ok');buildNav();posInit();showReceipt(sale.id)}
 let confirmedNeg=false;
@@ -675,7 +678,7 @@ function editProd(id){const p=id?prodById(id):{name:'',sku:'SH-'+(S.settings.pco
   `<button class="btn" data-act="close">Bekor qilish</button><button class="btn p" data-act="saveprod" data-id="${id||''}">Saqlash</button>`)}
 function saveProd(id){const name=val('f_name').trim();if(!name){toast('Nomini kiriting','bad');return}
   const o={name,sku:val('f_sku').trim()||'SH-'+uid(),barcode:val('f_bar').trim(),category:val('f_cat').trim()||'Boshqa',unit:val('f_unit'),cost:Math.max(0,num('f_cost')),price:Math.max(0,num('f_price')),stock:num('f_stock'),min:Math.max(0,num('f_min'))};
-  if(pendingImg!==undefined){o.img=pendingImg?pendingImg.s:undefined;o.big=pendingImg?pendingImg.b:undefined}if(id)Object.assign(prodById(id),o);else{S.settings.pcounter++;S.products.push({id:uid(),...o})}save();closeModal();toast('Saqlandi','ok');render()}
+  if(pendingImg!==undefined){o.img=pendingImg?pendingImg.s:undefined;o.big=pendingImg?pendingImg.b:undefined}if(id){const pp=prodById(id),ns=o.stock;delete o.stock;Object.assign(pp,o);if(ns!==undefined&&ns!==pp.stock)stockMove([[id,ns-pp.stock]])}else{S.settings.pcounter++;S.products.push({id:uid(),...o})}save();closeModal();toast('Saqlandi','ok');render()}
 
 /* ---- Sales history ---- */
 const inRange=(d,r)=>{const t=new Date(d),n=new Date();if(r==='all')return true;if(r==='today')return ymd(t)===ymd(n);if(r==='week')return n-t<7*864e5;if(r==='month')return mkey(t)===mkey(n);if(r==='year')return t.getFullYear()===n.getFullYear();return true};
@@ -689,7 +692,7 @@ function salesList(){const L0=salesFiltered();const L=[...L0.filter(s=>!s.status
   $('#salesTbl').innerHTML=(L.length?`<table><thead><tr><th>№</th><th>Sana</th><th>Mijoz</th><th>Tovarlar</th><th class="n">Summa</th><th class="n">Foyda</th><th>Holat</th></tr></thead><tbody>${L.map(s=>{const c=custById(s.customerId);return `<tr class="cl" data-act="receipt" data-id="${s.id}" ${s.status?'style="background:var(--priSoft)"':''}><td class="b">${s.no}</td><td>${dt(s.date)}</td><td>${esc(c?c.name:'Oddiy xaridor')}</td><td class="mut">${s.items.length} ta</td><td class="n b">${s.cur==='USD'?usd(s.totalC):fmt(s.total)}</td><td class="n ok">${s.returned||s.status?'—':fmt(saleProfit(s))}</td>
   <td>${s.status==='saved'?'<span class="tag in">Saqlangan</span>':s.returned?'<span class="tag bad">Qaytarilgan</span>':(s.cur==='USD'?s.totalC-s.paidC<0.005:s.paid>=s.total)?'<span class="tag ok">To\'langan</span>':`<span class="tag warn">Qarz ${s.cur==='USD'?usd(s.totalC-s.paidC):fmt(s.total-s.paid)}</span>`}</td></tr>`}).join('')}</tbody></table>${L0.filter(s=>!s.status).length>200?`<div class="mut" style="padding:10px">Dastlabki 200 ta sotuv ko'rsatilmoqda — CSV da hammasi. Saqlangan cheklar doim pastda.</div>`:''}`:'<div class="empty">Savdo topilmadi</div>')+
   `<div class="row" style="justify-content:flex-end;gap:24px;padding:12px;border-top:1px solid var(--line);margin-top:6px"><span>Cheklar: <b>${a.length}</b></span><span>Tushum: <b>${money(sum(a,s=>s.total))}</b></span><span>Foyda: <b class="ok">${money(sum(a,saleProfit))}</b></span></div>`}
-function returnSale(id){const s=S.sales.find(x=>x.id===id);if(!s||s.returned)return;ask(`Chek № ${s.no} qaytarilsinmi? Tovarlar omborga qaytadi.`,()=>{s.items.forEach(i=>{const p=prodById(i.pid);if(p)p.stock=+(p.stock+i.qty).toFixed(3)});s.returned=true;if(S.sync)S.sync.touch.push(s.id);save();closeModal();toast('Qaytarildi','ok');render()},'Ha, qaytarish')}
+function returnSale(id){const s=S.sales.find(x=>x.id===id);if(!s||s.returned)return;ask(`Chek № ${s.no} qaytarilsinmi? Tovarlar omborga qaytadi.`,()=>{stockMove(s.items.map(i=>[i.pid,i.qty]));s.returned=true;if(S.sync)S.sync.touch.push(s.id);save();closeModal();toast('Qaytarildi','ok');render()},'Ha, qaytarish')}
 
 /* ---- Purchases ---- */
 function pPurch(){const L=[...S.purchases].sort((a,b)=>new Date(b.date)-new Date(a.date));
@@ -717,8 +720,8 @@ function quickSuppSave(){const n=val('qs_n').trim();if(!n){toast('Nomini kiritin
 function savePurch(){const rows=pRows.filter(r=>r.pid&&r.qty>0);if(!rows.length){toast('Kamida bitta tovar va soni kerak','bad');return}
   const supId=val('pu_s');if(!supId&&num('pu_paid')+0.005<sum(rows,r=>r.qty*r.cost)){toast("Qarzga olish uchun yetkazuvchini tanlang yoki qo'shing",'bad');return}
   const items=rows.map(r=>({pid:r.pid,name:prodById(r.pid).name,qty:+r.qty,cost:+r.cost}));const total=sum(items,i=>i.qty*i.cost);
-  const pc={id:uid(),no:S.purchases.length+1,date:new Date().toISOString(),supplierId:supId,items,total,paid:Math.max(0,Math.min(total,num('pu_paid')))};if(pCur==='USD'){pc.cur='USD';pc.rate=S.settings.usd}S.purchases.push(pc);
-  items.forEach(i=>{const p=prodById(i.pid);p.stock=+(p.stock+i.qty).toFixed(3);if(i.cost)p.cost=pCur==='USD'?Math.round(i.cost*S.settings.usd):i.cost});save();closeModal();toast('Tovar omborga qabul qilindi ✓','ok');render()}
+  const pc={id:uid(),no:nextNo('purchase'),date:new Date().toISOString(),supplierId:supId,items,total,paid:Math.max(0,Math.min(total,num('pu_paid')))};if(pCur==='USD'){pc.cur='USD';pc.rate=S.settings.usd}S.purchases.push(pc);
+  stockMove(items.map(i=>[i.pid,i.qty]));items.forEach(i=>{const p=prodById(i.pid);if(i.cost)p.cost=pCur==='USD'?Math.round(i.cost*S.settings.usd):i.cost});save();closeModal();toast('Tovar omborga qabul qilindi ✓','ok');render()}
 
 /* ---- Customers / Suppliers ---- */
 const isC=k=>k==='customer';
@@ -827,7 +830,7 @@ const A={
  ombf:d=>{ui.omb.f=d.f;render()},rtrange:d=>{ui.rt.range=d.r;render()},rtby:d=>{ui.rt.by=d.b;render()},anrange:d=>{ui.an.days=+d.n;render()},
  ombin:d=>{const p=prodById(d.id);if(!p)return;pCur='UZS';pRows=[{pid:p.id,qty:1,cost:p.cost}];purchModal()},
  adjstock:d=>{const p=prodById(d.id);if(!p)return;modal('Qoldiqni tuzatish',`<p style="margin-bottom:10px"><b>${esc(p.name)}</b><br><span class="mut">Hozirgi qoldiq: ${p.stock} ${esc(p.unit)}</span></p><label class="f">Haqiqiy qoldiq (inventarizatsiya)</label><input id="adj_q" value="${p.stock}" inputmode="decimal" autofocus>`,`<button class="btn" data-act="close">Bekor qilish</button><button class="btn p" data-act="saveadj" data-id="${p.id}">Saqlash</button>`)},
- saveadj:d=>{const p=prodById(d.id);const q=num('adj_q');if(!p)return;p.stock=q;save();closeModal();toast('Qoldiq tuzatildi ✓','ok');render()},
+ saveadj:d=>{const p=prodById(d.id);const q=num('adj_q');if(!p)return;stockMove([[p.id,q-p.stock]]);save();closeModal();toast('Qoldiq tuzatildi ✓','ok');render()},
  go:d=>go(d.p),menu:()=>{$('#side').classList.toggle('open');$('#scrim').classList.toggle('open')},
  theme:()=>{S.settings.dark=!S.settings.dark;save();applyTheme()},lowstock:()=>{ui.prod={q:'',cat:'',low:true};go('mahsulotlar')},
  palette,close:closeModal,ovclose:(d,el,e)=>{if(e.target===el)closeModal()},confirmok:()=>{const f=confirmCb;confirmCb=null;closeModal();f&&f()},
@@ -1622,34 +1625,46 @@ const syncSt={state:'off',last:0,err:'',busy:false,t:null,remote:false};
 const connected=()=>!!(S&&S.sync&&S.sync.code);
 async function rpc(fn,args,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch(CLOUD.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key},body:JSON.stringify(args),signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 const hsh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length};
-const pub=(k,e)=>{if(k==='product'&&e.big){const r={...e};delete r.big;return r}return e};
+const pub=(k,e)=>{if(k==='product'){const r={...e};delete r.big;delete r.stock;return r}return e};
 const settingsRec=()=>({company:S.settings.company,address:S.settings.address,phone:S.settings.phone,footer:S.settings.footer,usd:S.settings.usd});
-function collectOps(){const sy=S.sync,ops=[];
+function syncFix(){const sy=S.sync;if(!sy)return;sy.mq=sy.mq||[];sy.bases=sy.bases||{};sy.pend=sy.pend||[];sy.nb=sy.nb||{};if(!sy.dev)sy.dev=uid()}
+function collectOps(){const sy=S.sync,ops=[];syncFix();
+  for(const p of S.products){if(sy.bases[p.id]===undefined){sy.bases[p.id]=true;if(+p.stock)sy.mq.push({id:'base-'+p.id,dev:sy.dev,date:new Date().toISOString(),l:[[p.id,+p.stock]],base:1})}}
+  for(const m of sy.mq)ops.push({k:'stockmv',i:m.id,d:m,x:false,mv:1});
   for(const k in KINDS){const arr=S[KINDS[k]],hm=sy.h[k]||(sy.h[k]={}),seen={};for(const e of arr){seen[e.id]=1;const d=pub(k,e),h=hsh(JSON.stringify(d));if(hm[e.id]!==h)ops.push({k,i:e.id,d,x:false,h})}for(const id in hm)if(!seen[id])ops.push({k,i:id,d:null,x:true,h:null})}
   const hs=sy.h.settings||(sy.h.settings={}),sd=settingsRec(),sh=hsh(JSON.stringify(sd));if(hs.main!==sh)ops.push({k:'settings',i:'main',d:sd,x:false,h:sh});
   const sa=S.sales;if(sy.n>sa.length)sy.n=0;for(let i=sy.n;i<sa.length;i++)ops.push({k:'sale',i:sa[i].id,d:sa[i],x:false,sale:1});
   for(const id of sy.touch){const x=sa.find(q=>q.id===id);if(x)ops.push({k:'sale',i:id,d:x,x:false,touch:1})}
   return ops}
-async function pushAll(){const sy=S.sync,nAt=S.sales.length,tAt=sy.touch.slice(),ops=collectOps();if(!ops.length)return 0;
+async function pushAll(){const sy=S.sync,nAt=S.sales.length,tAt=sy.touch.slice(),ops=collectOps(),mAt=sy.mq.map(m=>m.id);if(!ops.length)return 0;
   for(let i=0;i<ops.length;i+=300){const part=ops.slice(i,i+300);const r=await rpc('app_push',{c:sy.code,ops:part.map(o=>({k:o.k,i:o.i,d:o.d,x:o.x})),ver:APP_VER});if(!r||!r.ok)throw new Error('kod yaroqsiz');
-    for(const o of part){if(o.sale||o.touch)continue;const hm=sy.h[o.k]||(sy.h[o.k]={});if(o.x)delete hm[o.i];else hm[o.i]=o.h}}
-  sy.n=Math.max(sy.n,nAt);sy.touch=sy.touch.filter(id=>!tAt.includes(id));return ops.length}
-function applyRows(rows){const sy=S.sync;let ch=false;const fresh=[];let sidx=null;
+    for(const o of part){if(o.sale||o.touch||o.mv)continue;const hm=sy.h[o.k]||(sy.h[o.k]={});if(o.x)delete hm[o.i];else hm[o.i]=o.h}}
+  sy.n=Math.max(sy.n,nAt);sy.touch=sy.touch.filter(id=>!tAt.includes(id));sy.mq=sy.mq.filter(m=>!mAt.includes(m.id));return ops.length}
+function applyMv(pid,d,base){const sy=S.sync,p=prodById(pid);if(!p){sy.pend.push([pid,d,base?1:0]);return false}
+  if(base){if(sy.bases[pid]===true)return false;sy.bases[pid]=true}p.stock=+((+p.stock||0)+d).toFixed(3);return true}
+function applyRows(rows){const sy=S.sync;let ch=false;const fresh=[];let sidx=null;syncFix();
   for(const r of rows){const k=r.k;
+    if(k==='stockmv'){if(r.x||!r.d||r.d.dev===sy.dev)continue;for(const [pid,d] of r.d.l||[])if(applyMv(pid,+d,!!r.d.base))ch=true;continue}
     if(k==='settings'){const hs=sy.h.settings||(sy.h.settings={});if(!r.x&&r.d&&(hs.main===undefined||hs.main===hsh(JSON.stringify(settingsRec())))){Object.assign(S.settings,r.d);hs.main=hsh(JSON.stringify(settingsRec()));ch=true}continue}
     if(k==='sale'){if(!sidx)sidx=new Map(S.sales.map((x,i)=>[x.id,i]));const ix=sidx.get(r.i);if(r.x)continue;
       if(ix===undefined){fresh.push(r.d);sidx.set(r.i,-1)}else if(ix>=0&&!sy.touch.includes(r.i)&&JSON.stringify(S.sales[ix])!==JSON.stringify(r.d)){S.sales[ix]=r.d;ch=true}continue}
     if(!KINDS[k])continue;const arr=S[KINDS[k]],hm=sy.h[k]||(sy.h[k]={});const ix=arr.findIndex(e=>e.id===r.i),loc=ix>=0?arr[ix]:null;
     if(loc&&hsh(JSON.stringify(pub(k,loc)))!==hm[r.i])continue;
     if(r.x){if(ix>=0){arr.splice(ix,1);ch=true}delete hm[r.i];continue}
-    const m=(k==='product'&&loc&&loc.big)?{...r.d,big:loc.big}:r.d;if(ix>=0)arr[ix]=m;else arr.push(m);hm[r.i]=hsh(JSON.stringify(pub(k,r.d)));ch=true}
+    let m=r.d;if(k==='product'){m={...r.d};if(loc){m.stock=loc.stock;if(loc.big)m.big=loc.big}else if(r.d.stock===undefined){m.stock=0;sy.bases[r.i]='r'}else sy.bases[r.i]=true}
+    if(ix>=0)arr[ix]=m;else arr.push(m);hm[r.i]=hsh(JSON.stringify(pub(k,r.d)));ch=true}
+  if(sy.pend.length){const pe=sy.pend;sy.pend=[];for(const [pid,d,b] of pe)if(applyMv(pid,d,!!b))ch=true}
   if(fresh.length){S.sales.splice(sy.n,0,...fresh);sy.n+=fresh.length;ch=true}
   return ch}
+async function reserveNos(){const sy=S.sync;if(!sy||!sy.code)return;syncFix();
+  for(const kind of ['sale','purchase']){let b=sy.nb[kind];const left=b?(b.to-b.n+1)+(b.next?b.next.to-b.next.n+1:0):0;if(left>=30)continue;
+    let fl=0;if(kind==='sale'){for(const x of S.sales)if(x.no<1e6&&x.no>fl)fl=x.no;fl=Math.max(fl,S.settings.counter-1)}else for(const x of S.purchases)if(x.no<1e6&&x.no>fl)fl=x.no;
+    const r=await rpc('app_reserve_no',{c:sy.code,kind,n:100,floor:fl});if(r&&r.ok){const nb={n:r.from,to:r.to};if(b&&b.n<=b.to)b.next=nb;else sy.nb[kind]=nb}}}
 async function pullAll(){let more=true,g=0,ch=false;while(more&&g++<200){const r=await rpc('app_pull',{c:S.sync.code,since:S.sync.since,lim:1000});if(!r||!r.ok)throw new Error('kod yaroqsiz');if(applyRows(r.rows))ch=true;S.sync.since=r.seq;more=!!r.more}return ch}
 function setSync(st){syncSt.state=st;const b=$('#syncBtn');if(!b)return;b.className='ib '+st;b.innerHTML=ic('cloud');b.title=({off:connected()?'Oflayn — internet yo\'q':'Serverga ulanmagan (faqat shu qurilmada)',ok:"Sinxronlangan"+(syncSt.last?' · '+new Date(syncSt.last).toTimeString().slice(0,5):''),busy:'Sinxronlanmoqda…',err:'Sinxron xato: '+syncSt.err,bad:"Ulanish kodi yaroqsiz — Sozlamalarda qayta ulang"})[st]||''}
 async function syncNow(manual){if(!connected()||syncSt.busy)return;if(!navigator.onLine){setSync('off');if(manual)toast('Internet yo\'q','bad');return}
   syncSt.busy=true;setSync('busy');let ch=false;
-  try{await pushAll();ch=await pullAll();syncSt.last=Date.now();syncSt.err='';setSync('ok');if(manual)toast('Sinxronlandi ✓','ok')}
+  try{await pushAll();ch=await pullAll();try{await reserveNos()}catch(e){}syncSt.last=Date.now();syncSt.err='';setSync('ok');if(manual)toast('Sinxronlandi ✓','ok')}
   catch(e){syncSt.err=String((e&&e.message)||e);setSync(syncSt.err==='kod yaroqsiz'?'bad':'err');if(manual)toast('Sinxron xato: '+syncSt.err,'bad')}
   finally{syncSt.busy=false;dataVer++;clearTimeout(saveT);flush()}
   if(ch&&!$('#modalRoot').firstChild){buildNav();if(page==='kassa'){posGrid();cartMini()}else render()}}
@@ -1661,13 +1676,13 @@ async function connectShop(code){code=String(code||'').trim().replace(/^.*[?&]k=
     const real=!S.settings.demo&&(S.products.length||S.sales.length);
     if(r.count>0){try{if(IDB.db)await IDB.set('pre-connect',S)}catch(e){}S=emptyState({company:r.shop.name})}
     else if(!real){S=emptyState({company:r.shop.name})}
-    S.sync={code,since:0,h:{},n:0,touch:[],shop:r.shop}}
+    S.sync={code,since:0,h:{},n:0,touch:[],shop:r.shop,mq:[],bases:{},pend:[],nb:{},dev:uid()}}
   else S.sync.shop=r.shop;
   save();await syncNow(true);return r.shop}
 const reportErr=(message,stack)=>{if(!connected()||(syncSt.sent=(syncSt.sent||0)+1)>20||/ResizeObserver/.test(message))return;rpc('app_error',{c:S.sync.code,e:{message:String(message).slice(0,500),stack:String(stack||'').slice(0,3000),page,version:APP_VER,ua:navigator.userAgent}}).catch(()=>{})};
 let gateFails=0,gateLock=0;const pinHash=p=>hsh('sh-pin:'+p),pinOk=p=>!!S.settings.pin&&pinHash(String(p||'').trim())===S.settings.pin;
 function showGate(){const c=connected(),pin=!!S.settings.pin;$('#gEnter').style.display=c?'block':'none';$('#gConn').style.display=c?'none':'block';$('#pinRow').style.display=pin?'block':'none';$('#pinMsg').textContent='';$('#gatePin').value='';if(c&&pin)setTimeout(()=>$('#gatePin').focus(),60);if(!c)setTimeout(()=>$('#connCode').focus(),60)}
-function enterApp(){document.body.classList.add('in');rateUi();if(!S.settings.usdAt||Date.now()-S.settings.usdAt>36e5)fetchRate();$('#gConn').style.display='none';$('#gEnter').style.display='none';render();setSync(connected()?(navigator.onLine?syncSt.state==='off'?'busy':syncSt.state:'off'):'off');syncNow()}
+function enterApp(){document.body.classList.add('in');syncFix();rateUi();if(!S.settings.usdAt||Date.now()-S.settings.usdAt>36e5)fetchRate();$('#gConn').style.display='none';$('#gEnter').style.display='none';render();setSync(connected()?(navigator.onLine?syncSt.state==='off'?'busy':syncSt.state:'off'):'off');syncNow()}
 setInterval(()=>{if(connected())syncNow()},20000);addEventListener('online',()=>syncNow());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
 
 /* ============ boot ============ */
