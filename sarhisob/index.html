@@ -209,7 +209,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .inv .lg{text-align:center}.inv .lg img{height:66px;width:auto}
 .inv h2{text-align:center;font-size:17px;margin:8px 0 2px;letter-spacing:.3px}
 .inv .dtl{text-align:center;color:#444;margin-bottom:14px}
-.inv .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:14px;align-items:start}
+.inv .two{display:grid;grid-template-columns:36% 1fr;gap:18px;margin-bottom:14px;align-items:start}
 .inv .two div.ln{display:flex;gap:6px;border-bottom:1px solid #444;padding:3px 0;min-height:24px}
 .inv .two div.ln b{white-space:nowrap}
 .inv table{border:1px solid #222;width:100%}
@@ -1576,7 +1576,7 @@ async function receiptCanvas(s){
   let y=14;const lg=await loadImg(LOGO);if(lg){const h=110,w=lg.width*h/lg.height;g.drawImage(lg,(W-w)/2,y,w,h)}y+=132;
   put(st.company,W/2,y,{font:F('bold',27),align:'center',color:'#444'});y+=42;put(st.address+' · '+t('Tel:')+' '+st.phone,W/2,y,{font:F('normal',21),align:'center',color:'#444'});y+=64;
   put(t('HISOB-FAKTURA')+' № '+String(s.no).padStart(6,'0'),W/2,y,{font:F('bold',30),align:'center'});y+=44;put(dt(s.date),W/2,y,{font:F('normal',21),align:'center',color:'#444'});y+=56;
-  [[t('Mijoz')+':',c?c.name:t('Oddiy xaridor')],[t('Tel:'),c?c.phone:''],[t('Manzil:'),c?c.address:'']].forEach(([k,v])=>{put(k,PAD,y,{font:F('bold',22)});put(fit(v||'',560),PAD+150,y,{font:F('normal',22)});g.strokeStyle='#444';g.lineWidth=2;g.beginPath();g.moveTo(PAD,y+22);g.lineTo(PAD+620,y+22);g.stroke();y+=50});y+=24;
+  [[t('Mijoz')+':',c?c.name:t('Oddiy xaridor')],[t('Tel:'),c?c.phone:''],[t('Manzil:'),c?c.address:'']].forEach(([k,v])=>{put(k,PAD,y,{font:F('bold',22)});put(fit(v||'',410),PAD+150,y,{font:F('normal',22)});g.strokeStyle='#444';g.lineWidth=2;g.beginPath();g.moveTo(PAD,y+22);g.lineTo(PAD+470,y+22);g.stroke();y+=50});y+=24;
   const top=y;g.lineWidth=2;g.strokeStyle='#222';
   const cell=(i,y0,h,txt,o={})=>{const x0=xs[i],w=xs[i+1]-xs[i];if(o.fill){g.fillStyle=o.fill;g.fillRect(x0,y0,w,h)}g.strokeRect(x0,y0,w,h);if(txt!==undefined)put(txt,o.align==='right'?x0+w-12:o.align==='left'?x0+12:x0+w/2,y0+h/2,{font:o.font||F('normal',21),align:o.align||'center',color:o.color})};
   [0,1,2,3,4].forEach(i=>cell(i,top,thH*2,t(cols[i][0]),{fill:'#f1f2f7',font:F('bold',21)}));
