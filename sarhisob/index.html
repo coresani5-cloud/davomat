@@ -295,7 +295,7 @@ body.in #aiBtn{display:grid}
   <div class="gate">
     <div class="lg-logo"><img id="lgImg" alt="SarHisob"></div>
     <div id="gConn">
-      <input id="connCode" placeholder="Do'kon kaliti (kod yoki havola)" autocomplete="off">
+      <input id="connCode" placeholder="Do'kon kaliti (kod yoki havola)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
       <div id="connMsg" class="gmsg"></div>
       <button class="gbtn" data-act="doconnect">Ulanish</button>
     </div>
@@ -1528,7 +1528,9 @@ Summa juda katta | Сумма слишком большая | Amount is too larg
 Xarajat toifalari | Категории расходов | Expense categories
 Oylik xarajatlar | Расходы по месяцам | Monthly expenses
 Bu oy xarajat yo'q | В этом месяце расходов нет | No expenses this month
-toifa | категорий | categories`;
+toifa | категорий | categories
+Yangi versiya chiqdi — yangilash uchun bosing | Вышла новая версия — нажмите для обновления | New version available — tap to update
+Kod noto'g'ri yoki do'kon o'chirilgan. Kodni to'liq nusxalab qo'ying (bosh harf va bo'sh joysiz). | Неверный код или магазин отключён. Скопируйте код полностью (без пробелов). | Wrong code or the shop is disabled. Paste the full code (no spaces).`;
 const DM={ru:{},en:{}};let KEYS=[];
 DICT_SRC.split('\n').forEach(l=>{const p=l.split(' | ');if(p.length<3)return;const k=p[0].trim();if(!k)return;DM.ru[k]=p[1].trim();DM.en[k]=p[2].trim();KEYS.push(k)});
 KEYS=[...new Set(KEYS)].sort((a,b)=>b.length-a.length);
@@ -1619,7 +1621,7 @@ async function fetchRate(manual){if(rateBusy)return;if(!navigator.onLine){if(man
 setInterval(()=>{if(S&&document.body.classList.contains('in'))fetchRate()},3*3600e3);addEventListener('online',()=>fetchRate());
 
 /* ============ cloud sync ============ */
-const CLOUD={url:'https://xsxmpsvjcjaqzxufvbtr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzeG1wc3ZqY2phcXp4dWZ2YnRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNTIyMDMsImV4cCI6MjExMzkyODIwM30.rVOtiyjrDRruJN5BuqdO_by8McGKEwK8jGwI3jRCzhA'},APP_VER='1.2.0';
+const CLOUD={url:'https://xsxmpsvjcjaqzxufvbtr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzeG1wc3ZqY2phcXp4dWZ2YnRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNTIyMDMsImV4cCI6MjExMzkyODIwM30.rVOtiyjrDRruJN5BuqdO_by8McGKEwK8jGwI3jRCzhA'},APP_VER='1.3.0';
 const KINDS={product:'products',customer:'customers',supplier:'suppliers',purchase:'purchases',expense:'expenses',payment:'payments'};
 const syncSt={state:'off',last:0,err:'',busy:false,t:null,remote:false};
 const connected=()=>!!(S&&S.sync&&S.sync.code);
@@ -1670,19 +1672,21 @@ async function syncNow(manual){if(!connected()||syncSt.busy)return;if(!navigator
   if(ch&&!$('#modalRoot').firstChild){buildNav();if(page==='kassa'){posGrid();cartMini()}else render()}}
 function syncSoon(){if(!connected())return;clearTimeout(syncSt.t);syncSt.t=setTimeout(()=>syncNow(),2500)}
 function emptyState(keep){const e=seed();['products','customers','suppliers','sales','purchases','expenses','payments','holds'].forEach(k=>e[k]=[]);e.settings=Object.assign({},e.settings,keep||{},{demo:false,counter:1,pcounter:1});return migrate(e)}
-async function connectShop(code){code=String(code||'').trim().replace(/^.*[?&]k=/,'').replace(/[^a-zA-Z0-9]/g,'');if(!code)throw new Error('Kodni kiriting');
-  const r=await rpc('app_connect',{c:code});if(!r||!r.ok)throw new Error("Kod noto'g'ri yoki do'kon o'chirilgan");
+async function connectShop(code){code=String(code||'').trim().replace(/^.*[?&]k=/,'').replace(/[^a-zA-Z0-9]/g,'').toLowerCase();if(!code)throw new Error('Kodni kiriting');
+  const r=await rpc('app_connect',{c:code});if(!r||!r.ok)throw new Error("Kod noto'g'ri yoki do'kon o'chirilgan. Kodni to'liq nusxalab qo'ying (bosh harf va bo'sh joysiz).");
   if(!(S.sync&&S.sync.code===code)){
     const real=!S.settings.demo&&(S.products.length||S.sales.length);
     if(r.count>0){try{if(IDB.db)await IDB.set('pre-connect',S)}catch(e){}S=emptyState({company:r.shop.name})}
     else if(!real){S=emptyState({company:r.shop.name})}
     S.sync={code,since:0,h:{},n:0,touch:[],shop:r.shop,mq:[],bases:{},pend:[],nb:{},dev:uid()}}
   else S.sync.shop=r.shop;
-  save();await syncNow(true);return r.shop}
+  save();if(!S.sync.first){try{await pullAll();S.sync.first=1}catch(e){}}await syncNow(true);return r.shop}
 const reportErr=(message,stack)=>{if(!connected()||(syncSt.sent=(syncSt.sent||0)+1)>20||/ResizeObserver/.test(message))return;rpc('app_error',{c:S.sync.code,e:{message:String(message).slice(0,500),stack:String(stack||'').slice(0,3000),page,version:APP_VER,ua:navigator.userAgent}}).catch(()=>{})};
 let gateFails=0,gateLock=0;const pinHash=p=>hsh('sh-pin:'+p),pinOk=p=>!!S.settings.pin&&pinHash(String(p||'').trim())===S.settings.pin;
 function showGate(){const c=connected(),pin=!!S.settings.pin;$('#gEnter').style.display=c?'block':'none';$('#gConn').style.display=c?'none':'block';$('#pinRow').style.display=pin?'block':'none';$('#pinMsg').textContent='';$('#gatePin').value='';if(c&&pin)setTimeout(()=>$('#gatePin').focus(),60);if(!c)setTimeout(()=>$('#connCode').focus(),60)}
 function enterApp(){document.body.classList.add('in');syncFix();rateUi();if(!S.settings.usdAt||Date.now()-S.settings.usdAt>36e5)fetchRate();$('#gConn').style.display='none';$('#gEnter').style.display='none';render();setSync(connected()?(navigator.onLine?syncSt.state==='off'?'busy':syncSt.state:'off'):'off');syncNow()}
+async function checkUpdate(){try{if(!navigator.onLine||document.getElementById('updBar'))return;const t=await (await fetch(location.pathname,{cache:'no-store'})).text();const m=t.match(/APP_VER='([\d.]+)'/);if(m&&m[1]!==APP_VER){const d=document.createElement('div');d.id='updBar';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:9999;background:#4f46e5;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);font:600 14px Inter,sans-serif;cursor:pointer';d.textContent='Yangi versiya chiqdi — yangilash uchun bosing';d.onclick=()=>{flush&&flush();location.reload()};document.body.appendChild(d)}}catch(e){}}
+setTimeout(checkUpdate,8000);setInterval(checkUpdate,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkUpdate,3000)});
 setInterval(()=>{if(connected())syncNow()},20000);addEventListener('online',()=>syncNow());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
 
 /* ============ boot ============ */
@@ -1695,7 +1699,7 @@ $('#hi').innerHTML=ic('help');$('#aiBtn').innerHTML=ic('sparkle');$('#aiIc').inn
 $('#scrim').addEventListener('click',()=>A.menu());
 $('#logoImg').src=LOGO;applyTheme();page=PAGES.find(p=>p[0]===location.hash.slice(1))?location.hash.slice(1):'dashboard';render();setSync(connected()?'busy':'off');showGate();
 applyLang(S.settings.lang||'uz');
-const qk=new URLSearchParams(location.search).get('k');
+const qk=(new URLSearchParams(location.search).get('k')||'').toLowerCase();
 if(qk){history.replaceState(null,'',location.pathname+location.hash);try{$('#connCode').value=qk;$('#gEnter').style.display='none';$('#gConn').style.display='block';$('#connMsg').style.color='#cde';$('#connMsg').textContent='Ulanmoqda…';await connectShop(qk);enterApp()}catch(e){$('#connMsg').textContent=/fetch|Failed|network|abort/i.test(String(e&&e.message))?"Serverga ulanib bo'lmadi. Internetni tekshiring.":String(e.message||e)}}
 else if(connected()&&sessionStorage.getItem('sh_in')==='1')enterApp();
 })();
